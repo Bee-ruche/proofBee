@@ -1,0 +1,45 @@
+{
+ "protocol": 1,
+ "project": "proof",
+ "repo": "Bee-ruche/proofBee",
+ "branch": "hive",
+ "published": "main",
+ "paused": true,
+ "tasks": "hive/tasks.jsonl",
+ "check": "",
+ "protected": [
+  "bee/**",
+  ".github/**",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "README.md",
+  "LICENSE",
+  ".gitignore",
+  ".gitattributes"
+ ],
+ "backoff_hours": 0,
+ "deal_hours": 5,
+ "members": {
+  "only": [72140],
+  "deals_per_day": 50
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5",
+  "claude-sonnet-5-5",
+  "claude-haiku-5-5",
+  "gpt-6.2-sol"
+ ],
+ "limits": {
+  "files": 1,
+  "file_bytes": 65536
+ },
+ "cutter": {
+  "open": 8,
+  "changes": 10
+ },
+ "judge": {
+  "kind": "proof",
+  "timeout_seconds": 900
+ }
+}

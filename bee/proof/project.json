@@ -1,0 +1,6 @@
+{
+ "lean": "4.36.0",
+ "statements": ["bu8_examples", "bu8_malformed", "bs16_examples", "bs8_malformed", "bi16_example", "decode_examples", "bu_bytes", "bu_value_lt", "bu_length", "bu_unique", "bu_widen", "bs_value_range", "bs_length", "bs_widen", "bi_value_lt", "encode_u_valid", "encode_u_shortest", "decode_u_correct", "encode_s_valid", "decode_s_correct"],
+ "seconds": 120,
+ "memory_mb": 2048
+}

@@ -1,0 +1,77 @@
+# The judge's side of the statements, on each pull request: the statements and their witnesses compiled in the hive's
+# proof judge image, without network, each statement of the manifest found there as a theorem whose body is left open
+# and with its stub in Proofs/, every witness free of any axiom; then the question the hive's judge asks of the tip
+# itself (« does the machine work? », docs/proof-judge.md of Bee-ruche/hive), for the first statement of the manifest.
+# No proof is judged here.
+#
+# The judge is Bee-ruche/hive's, at the commit .github/workflows/hive.yml runs: move both together (the check fails
+# when they differ). This workflow holds no secret and reads only. It runs the pull request's own copy of itself: it
+# tells mistakes, it does not guard against a pull request that changes it (who merges reads that).
+name: Judge check
+on:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  statements:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: project
+          persist-credentials: false
+      - name: The commit of the hive that hive.yml runs
+        id: pin
+        run: |
+          runs="$(sed -n 's|^ *uses: Bee-ruche/hive/\.github/workflows/run\.yml@\([0-9a-f]\{40\}\)$|\1|p' project/.github/workflows/hive.yml)"
+          [ -n "$runs" ] && [ "$runs" != 0000000000000000000000000000000000000000 ] || { echo "::error::hive.yml names no commit of the hive yet"; exit 1; }
+          echo "commit=$runs" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: Bee-ruche/hive
+          ref: ${{ steps.pin.outputs.commit }}
+          path: protocol
+          persist-credentials: false
+      - name: The tip, written out without its repository (the judge refuses a tree that is one)
+        run: |
+          mkdir tip
+          git -C project archive HEAD | tar -x -C tip
+      - name: The judge's image (with network; the hive's own Dockerfile, nothing of the project)
+        run: python3 -B protocol/tools/judge/proof.py --tip "$GITHUB_WORKSPACE/tip" --image-only
+      - name: The statements and the witnesses, in the judge's image without network
+        run: |
+          image="$(docker images --format '{{.Repository}}:{{.Tag}}' | grep '^bee-proof-judge:' | head -n 1)"
+          cat > check.sh <<'EOF'
+          set -eu
+          cd /tmp
+          cp /tip/bee/proof/Statements.lean /tip/bee/proof/Witnesses.lean .
+          lean -o Statements.olean Statements.lean > statements.log 2>&1 || { cat statements.log; exit 1; }
+          export LEAN_PATH=/tmp
+          lean -o Witnesses.olean Witnesses.lean
+          names=$(sed -n 's/.*"statements": \[\(.*\)\],*/\1/p' /tip/bee/proof/project.json | tr -d '" ' | tr ',' ' ')
+          [ -n "$names" ] || { echo "no statement in the manifest"; exit 1; }
+          for n in $(echo "$names" | tr ',' ' '); do
+            [ -f "/tip/Proofs/$n.lean" ] || { echo "no stub Proofs/$n.lean"; exit 1; }
+          done
+          printf 'import Witnesses\nopen Lean Elab Command\n' > Probe.lean
+          for n in $(echo "$names" | tr ',' ' '); do
+            printf '#eval show CommandElabM Unit from do\n  match (← getEnv).find? `Statements.%s with\n  | some (.thmInfo _) => pure ()\n  | _ => throwError "Statements.%s is not a theorem"\n' "$n" "$n" >> Probe.lean
+            printf '#eval show CommandElabM Unit from do\n  if ((← getEnv).find? `Witnesses.%s).isSome then\n    let a ← liftCoreM (Lean.collectAxioms `Witnesses.%s)\n    unless a.isEmpty do throwError "Witnesses.%s rests on {a}"\n' "$n" "$n" "$n" >> Probe.lean
+          done
+          sed -i '1i import Lean' Probe.lean
+          lean Probe.lean
+          echo "statements: $(echo "$names" | wc -w) found, each a theorem with its stub; witnesses compiled with no axiom"
+          EOF
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,exec,size=1g -e HOME=/tmp \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/tip,target=/tip,readonly" \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/check.sh,target=/check.sh,readonly" \
+            "$image" sh /check.sh
+      - name: The tip itself, for the manifest's first statement (the judge's containers, without network)
+        run: |
+          first="$(sed -n 's/.*"statements": \["\([a-z0-9_]*\)".*/\1/p' tip/bee/proof/project.json)"
+          python3 -B protocol/tools/judge/proof.py --tip "$GITHUB_WORKSPACE/tip" --tip-itself \
+            --task-file "Proofs/$first.lean" --budget 780 --json report.json
+          cat report.json
