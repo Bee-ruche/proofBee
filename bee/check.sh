@@ -1,7 +1,7 @@
 #!/bin/sh
 # The project's quick check of ONE proof file, for who writes it:
 #   sh bee/check.sh <statement>        INSIDE THE SANDBOX ONLY (AGENTS.md says how)
-# In the hive's proof judge image (built from the hive's own tools/judge/proof, AGENTS.md), it runs the judge's own two
+# In the project's sandbox image (bee/sandbox/Dockerfile: the judge's own Lean and programs, AGENTS.md), it runs the judge's own two
 # programs on Proofs/<statement>.lean: the first compiles it command by command against the judge's list of allowed
 # syntax, the second checks it again with Lean's kernel, compares its theorem's type with the statement's and audits
 # its axioms. Elsewhere (plain Lean 4.36.0 on the path), it compiles the file and prints its axioms, and says that the
