@@ -35,6 +35,18 @@ jobs:
           ref: ${{ steps.pin.outputs.commit }}
           path: protocol
           persist-credentials: false
+      - name: The sandbox's checker is the judge's, at that commit
+        env:
+          COMMIT: ${{ steps.pin.outputs.commit }}
+        run: |
+          dockerfile="$GITHUB_WORKSPACE/project/bee/sandbox/Dockerfile"
+          grep -qF "raw.githubusercontent.com/Bee-ruche/hive/$COMMIT/tools/judge/proof" "$dockerfile" \
+            || { echo "::error::bee/sandbox/Dockerfile does not take the checker from the hive at $COMMIT"; exit 1; }
+          cd protocol/tools/judge/proof
+          for f in checker/Compile.lean checker/Verify.lean checker/lakefile.lean allowed-kinds.txt; do
+            grep -qF "$(sha256sum "$f" | cut -d' ' -f1)  $f" "$dockerfile" \
+              || { echo "::error::bee/sandbox/Dockerfile does not hold the digest of $f at the hive's commit"; exit 1; }
+          done
       - name: The tip, written out without its repository (the judge refuses a tree that is one)
         run: |
           mkdir tip

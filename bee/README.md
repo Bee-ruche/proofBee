@@ -23,8 +23,9 @@
 
 Two forms:
 
-- **The image**: the hive's own proof judge image, built from `tools/judge/proof` of the hive's clone (Lean 4.36.0
-  held to its digest, the judge's two programs and its list of allowed syntax). `AGENTS.md` gives the two commands:
+- **The image** (`sandbox/Dockerfile`): the hive proof judge's own base, Lean 4.36.0 held to its digest, and the
+  judge's two programs and list of allowed syntax taken from Bee-ruche/hive at the commit `../.github/workflows/hive.yml`
+  runs, each file held to its SHA-256 (move both together; the pull requests' check compares them). `AGENTS.md` gives the two commands:
   build the image (with network; it holds nothing of the project), then run the check in it without network, the
   clone mounted read-only.
 - **Without Docker** (`sandbox/sans-docker.sh <command>`, Linux): no network, none of your environment, an empty

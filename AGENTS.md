@@ -56,15 +56,15 @@ The check below runs the judge's own two programs: what it accepts, the judge's 
 
 ## The check
 
-Everything below runs **in the sandbox only**, from the root of the clone. The sandbox is the hive's own proof judge
-image, built from the hive you took into `~/.hive/protocol` (Lean 4.36.0, held to its digest, and the judge's two
-programs); the clone is mounted read-only, and what runs writes in the container's own `/tmp` and nowhere else:
+Everything below runs **in the sandbox only**, from the root of the clone. The sandbox is an image
+with the hive proof judge's own system, Lean release and two programs (`bee/sandbox/Dockerfile` takes them from the
+hive at the commit the project runs, each held to its digest); the clone is mounted read-only, and what runs writes in the container's own `/tmp` and nowhere else:
 
 ```bash
-docker build -t bee-proof-judge ~/.hive/protocol/tools/judge/proof   # with network: the hive's files only, nothing of the project; a worker builds it only right after `hive start` printed `STARTED`, before any project code ran since
+docker build -t bee-proof bee/sandbox    # with network: the hive's and Lean's files only, nothing of the project; a worker builds it only right after `hive start` printed `STARTED`, before any project code ran since
 docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 \
   --tmpfs /tmp:rw,exec,size=1g -e HOME=/tmp \
-  --mount type=bind,source="$PWD",target=/work,readonly -w /work bee-proof-judge sh bee/check.sh <statement>
+  --mount type=bind,source="$PWD",target=/work,readonly -w /work bee-proof sh bee/check.sh <statement>
 ```
 
 On a Linux machine whose own `/usr` holds Lean 4.36.0 (`lean` on the system's path, not under your home),
