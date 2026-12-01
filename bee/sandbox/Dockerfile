@@ -1,6 +1,6 @@
 # The sandbox of proofBee, as an image: the hive's proof judge's own system, Lean release and two programs, and
 # nothing of yours. The same base, Lean 4.36.0 by the same digest, and the judge's checker and list of allowed syntax
-# taken from Bee-ruche/hive at the commit .github/workflows/hive.yml runs (23839823f11e919eda28866bf0824111a4b1541d),
+# taken from Bee-ruche/hive at the commit .github/workflows/hive.yml runs (5de0e60f2ef64103bf9dc6d5220d4eefb8b20af4),
 # each file held to its SHA-256: what bee/check.sh accepts here, the judge's first two steps accept. Move the commit
 # and the digests below together with hive.yml.
 #
@@ -21,17 +21,17 @@ RUN curl -fsSL --retry 5 -o /tmp/lean.tar.zst \
 
 ENV PATH=/opt/lean/bin:$PATH
 
-RUN set -e; hive=https://raw.githubusercontent.com/Bee-ruche/hive/23839823f11e919eda28866bf0824111a4b1541d/tools/judge/proof; \
+RUN set -e; hive=https://raw.githubusercontent.com/Bee-ruche/hive/5de0e60f2ef64103bf9dc6d5220d4eefb8b20af4/tools/judge/proof; \
     mkdir -p /opt/bee/checker /opt/bee/bin; cd /opt/bee; \
     curl -fsSL --retry 5 -o checker/Compile.lean "$hive/checker/Compile.lean"; \
     curl -fsSL --retry 5 -o checker/Verify.lean "$hive/checker/Verify.lean"; \
     curl -fsSL --retry 5 -o checker/lakefile.lean "$hive/checker/lakefile.lean"; \
     curl -fsSL --retry 5 -o allowed-kinds.txt "$hive/allowed-kinds.txt"; \
     printf '%s\n' \
-      "ccfe1e900b0862e36b61bb64620d39c344eb7b8e526fbf36612dbca06b0fffd8  checker/Compile.lean" \
+      "9f040427c24a7ac3ab5bb4ab4e1704ae10bea474a0a7a9d1890199921bbfe687  checker/Compile.lean" \
       "69ec0aa991e764c3fab187a56fead6118b554c202d53d9cf7b18e32ec22bb8b2  checker/Verify.lean" \
       "69f02217bd7e76572b7e8979729e7dd02f6d4f83a8d451e560f5dd6ae6a8aa51  checker/lakefile.lean" \
-      "2c80583c42923f149d946fa15f781d63f6478d19c218c5e51569beac630e5355  allowed-kinds.txt" | sha256sum -c -; \
+      "df7b009f615dd4df3eb67cef2d6af5e4a3a4af47ba6392cb788262613734b11e  allowed-kinds.txt" | sha256sum -c -; \
     cd checker && HOME=/tmp lake build && cp .lake/build/bin/bee_compile .lake/build/bin/bee_verify /opt/bee/bin/; \
     rm -rf /opt/bee/checker/.lake /tmp/*
 

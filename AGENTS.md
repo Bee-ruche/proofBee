@@ -40,17 +40,19 @@ The judge accepts it when:
 - the theorem `Statements.<statement>.solution` has exactly the statement's type;
 - it rests on no axiom beyond `propext`, `Classical.choice` and `Quot.sound`: no `sorry`, no `native_decide`.
 
-**The list of allowed syntax is short.** Among the forms it refuses at the judge's current version, with what passes
-instead:
+**The list of allowed syntax.** Ordinary Lean 4 proofs pass: the focusing dot `·`, `case`, `next`, `by_cases`,
+`rcases`, `obtain`, `rintro`, `exists`, `cases h : e`, `.1` and `.2`, `∃` in theorems of your own, `calc`, `simp`,
+`simpa … using`, `simp_all`, `omega`, `decide`, `grind`, `left`, `right`, `congr`, `funext`, `match`, `▸`. Among the
+forms it refuses at the judge's current version, with what passes instead:
 
 | Refused | Write instead |
 | --- | --- |
-| the focusing dot `·`, `case … =>`, `next =>` | the goals in order, one tactic after another; `focus`; `<;>` |
-| `by_cases h : p` | `rcases Nat.lt_or_ge a b with h \| h`, `rcases Classical.em p with h \| h` |
-| `h.1`, `h.2` | `h.left`, `h.right`, `h.mp`, `h.mpr` |
-| `∃ x, p x` in the statement of a theorem of your own | `Exists fun x => p x` (the statements' own `∃` are fine) |
-| `cases h : e with …` | `generalize h : e = r at hyp` then `cases r` |
-| `congr`, `simpa`, `rintro`, `left`, `right`, `exists`… outside the list, `grind`, `decide +native` | `rw`, `simp … at h; exact h`, `intro ⟨…⟩`, `exact Or.inl …`, `constructor` |
+| a tactic configuration with a value, `(config := …)` or `(name := value)` | the switch forms alone, `+arith`, `-zeta`, or no configuration |
+| `simpa only [] using h` | `simpa using h`, or `simp only [...] at h; exact h` |
+| `grind?`, `grind => …` | `grind`, with its lemmas in brackets if it needs them |
+| `conv` | `rw`, `simp only`, `show` with the form you want |
+| character and string literals (`'a'`, `"a"`) | the statements need none: bytes are numbers here |
+| `native_decide`, `decide +native`, `sorry` | `decide` (the kernel evaluates), or a proof |
 
 The check below runs the judge's own two programs: what it accepts, the judge's first two steps accept.
 
