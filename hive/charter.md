@@ -9,8 +9,8 @@ project do exactly what the WebAssembly Core Specification 3.0 says of integers 
 specification's grammar guarantees. The statements are in `bee/proof/Statements.lean`; each is one task.
 
 **What counts as progress:** a statement proved, that is, a file `Proofs/<statement>.lean` that the hive's `proof`
-judge accepts (the kind `proof`, `docs/proof-judge.md` of Bee-ruche/hive). Progress is the share of the 20 statements
-proved. There is no figure and no step: every goal is « correct ».
+judge accepts (the kind `proof`, `docs/proof-judge.md` of Bee-ruche/hive). Progress is the share of the 40 statements
+proved (the 20 of LEB128, and the 20 warm-up lemmas below). There is no figure and no step: every goal is « correct ».
 
 **How a machine checks it:** the judge compiles the file under its list of allowed syntax, checks it again with Lean's
 kernel and with a second kernel, compares its theorem's type with the statement's, and audits its axioms (propext,
@@ -76,6 +76,16 @@ Nothing is proved at the tip. The statements fall in three tiers:
 The architect proved every statement under the judge before publishing it, to know each holds and fits the judge's
 bounds (each step under a second and 120 MB there); those proofs are not published, so that the work stays the
 workers'. A proof file imports no other proof: a task of tier 3 writes its own helper theorems.
+
+## The warm-up lemmas (20 December 2026)
+
+Twenty lemmas of elementary arithmetic (sums, divisibility, congruences on the natural numbers), taken with their names
+and text from `biaphotoparis/lemmesBee` (commit f0b3edb, MIT), a trial project of the hive, are proofBee's welcome tasks:
+`proof-0021` to `proof-0040`, at the end of `bee/proof/Statements.lean` (section « Warm-up »). They need nothing of
+LEB128 and are open beside the tiers above, not instead of them: a first task for a new member, or for a smaller model
+(their own tiers 1 to 3, as lemmesBee gave them). They were proved under the judge's programs before being published here
+(each check under a second), and those proofs are not published either. While they are open, more tasks are open than
+the eight of « Directions » below, and the cutter publishes no new LEB128 task until fewer are.
 
 ## Directions, in order
 

@@ -76,3 +76,30 @@ Lean's precedence: `-2 ^ k` is `-(2 ^ k)` (checked: `(-2 ^ 2 : Int) = -4`), so `
 
 Nothing in the statements is a convention on empty sums or a division by zero: there is no sum, and the only divisions
 are by the constant 128 (in the encoders) and by 7 (in the length bounds, ceil(N/7)).
+
+## The warm-up lemmas (20 December 2026)
+
+Twenty statements taken with their names and text from `biaphotoparis/lemmesBee` (commit f0b3edb, MIT), a trial project
+of the hive, as proofBee's welcome tasks. Their source is plain arithmetic, so the reading is against their mathematical
+meaning. How they were read before being published here:
+- each statement against what its name says, for the conventions no witness catches;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 64d0e9e, the first two
+  steps: allowed syntax, kernel, the statement's type, the axioms), each check under a second and about 110 MB; the
+  third step (the second kernel) was not run on them. The proofs are kept out of the repository;
+- `Witnesses.lean`: values that meet the hypotheses of the six that have some, not degenerate (no zero divisor, no
+  modulus 1).
+
+| Statements | Points read |
+| --- | --- |
+| `sum_first_n`, `sum_squares`, `sum_cubes` | sums up to `n` included (`List.range (n + 1)`), written multiplied out (2, 6, 4 times the sum): no division hides anything |
+| `sum_odds`, `sum_pow2`, `sum_pow3` | sums below `n` (`List.range n`), empty at `n = 0`, where each still holds (0 = 0, 0 + 1 = 1) |
+| `dvd_mul_of_dvd`, `dvd_trans_nat`, `dvd_add_nat` | the library's facts (`Nat.dvd_trans`, `Nat.dvd_add`), true at `a = 0` too, where `0 ∣ b` means `b = 0`: easy first tasks, meant as such |
+| `two_dvd_consecutive`, `three_dvd_three_consecutive` | as their names say |
+| `six_dvd_cube_sub` | `n ^ 3 - n` is subtraction truncated at zero, never reached: `n ≤ n ^ 3` for every `n`, 0 and 1 included |
+| `gcd_add_self` | Lean's `Nat.gcd 0 x = x`; the statement holds at `a = 0` and `b = 0` |
+| `mod_add_congr`, `mod_mul_congr` | at `n = 0`, `%` leaves a number as it is: the hypothesis is then `a = b`, a degenerate case that still holds |
+| `sq_mod_four`, `sq_mod_three`, `odd_sq_mod_eight` | as their names say |
+| `pow_ten_mod_nine` | `n = 0` included (1 % 9 = 1) |
+| `two_digits_mod_nine` | `a` and `b` are any naturals, not digits: the general fact behind the test by 9, more than the name says |
+
+None is false or vacuous. Several are one step from a library lemma or a single `omega`: they are the welcome tier.
