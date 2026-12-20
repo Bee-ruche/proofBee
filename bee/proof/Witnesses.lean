@@ -11,7 +11,7 @@ only worth proving if its hypotheses can hold together; otherwise anything would
 
 Statements with no hypotheses need none: `bu8_examples`, `bu8_malformed`, `bs16_examples`, `bs8_malformed`,
 `bi16_example`, `decode_examples`, `decode_u_correct`, `decode_s_correct` (the last two are equivalences that hold for all
-values).
+values), and fourteen of the twenty warm-up lemmas (at the end of this file).
 -/
 
 namespace Witnesses
@@ -65,5 +65,26 @@ theorem encode_u_shortest : ∃ (N : Nat) (bs : List Nat) (n : Nat), Bu N bs n :
 
 theorem encode_s_valid : ∃ (N : Nat) (i : Int), 0 < N ∧ -2 ^ (N - 1) ≤ i ∧ i < 2 ^ (N - 1) :=
   ⟨64, -123456, by decide, by decide, by decide⟩
+
+/-! The warm-up lemmas (from `biaphotoparis/lemmesBee`, commit f0b3edb): values that meet the hypotheses of the six
+that have some, not degenerate (no zero divisor, no modulus 1). The other fourteen have none. -/
+
+/-- 3 divides 12 (and c is any number). -/
+theorem dvd_mul_of_dvd : ∃ a b c : Nat, a ∣ b := ⟨3, 12, 5, by decide⟩
+
+/-- 3 divides 12, and 12 divides 36. -/
+theorem dvd_trans_nat : ∃ a b c : Nat, a ∣ b ∧ b ∣ c := ⟨3, 12, 36, by decide, by decide⟩
+
+/-- 3 divides 12 and 3 divides 21. -/
+theorem dvd_add_nat : ∃ a b c : Nat, a ∣ b ∧ a ∣ c := ⟨3, 12, 21, by decide, by decide⟩
+
+/-- 17 and 5 have the same remainder modulo 6 (and c is any number). -/
+theorem mod_add_congr : ∃ a b c n : Nat, a % n = b % n := ⟨17, 5, 2, 6, by decide⟩
+
+/-- 17 and 5 have the same remainder modulo 6 (and c is any number). -/
+theorem mod_mul_congr : ∃ a b c n : Nat, a % n = b % n := ⟨17, 5, 2, 6, by decide⟩
+
+/-- 7 is odd. -/
+theorem odd_sq_mod_eight : ∃ n : Nat, n % 2 = 1 := ⟨7, by decide⟩
 
 end Witnesses
