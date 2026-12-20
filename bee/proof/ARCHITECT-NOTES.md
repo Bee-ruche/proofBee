@@ -74,7 +74,7 @@ Lean's precedence: `-2 ^ k` is `-(2 ^ k)` (checked: `(-2 ^ 2 : Int) = -4`), so `
 | `encode_s_valid` | the encoder writes what `BsN` generates, for every sN(N) value | `0 < N`, the range; witness -123456 at N = 64 | `N ≥ 1`: sN(0) has no value in the specification |
 | `decode_s_correct` | the signed decoder reads exactly what `BsN` generates | none | as `decode_u_correct` |
 
-Nothing in the statements is a convention on empty sums or a division by zero: there is no sum, and the only divisions
+Nothing in the twenty LEB128 statements is a convention on empty sums or a division by zero: there is no sum, and the only divisions
 are by the constant 128 (in the encoders) and by 7 (in the length bounds, ceil(N/7)).
 
 ## The warm-up lemmas (20 December 2026)
@@ -83,7 +83,8 @@ Twenty statements taken with their names and text from `biaphotoparis/lemmesBee`
 of the hive, as proofBee's welcome tasks. Their source is plain arithmetic, so the reading is against their mathematical
 meaning. How they were read before being published here:
 - each statement against what its name says, for the conventions no witness catches;
-- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 64d0e9e, the first two
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 64d0e9e, whose files are
+  those of the pin 954e664; the first two
   steps: allowed syntax, kernel, the statement's type, the axioms), each check under a second and about 110 MB; the
   third step (the second kernel) was not run on them. The proofs are kept out of the repository;
 - `Witnesses.lean`: values that meet the hypotheses of the six that have some, not degenerate (no zero divisor, no
