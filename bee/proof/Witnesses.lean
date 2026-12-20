@@ -70,13 +70,13 @@ theorem encode_s_valid : ∃ (N : Nat) (i : Int), 0 < N ∧ -2 ^ (N - 1) ≤ i �
 that have some, not degenerate (no zero divisor, no modulus 1). The other fourteen have none. -/
 
 /-- 3 divides 12 (and c is any number). -/
-theorem dvd_mul_of_dvd : ∃ a b c : Nat, a ∣ b := ⟨3, 12, 5, by decide⟩
+theorem dvd_mul_of_dvd : ∃ a b c : Nat, a ∣ b := ⟨3, 12, 5, ⟨4, rfl⟩⟩
 
 /-- 3 divides 12, and 12 divides 36. -/
-theorem dvd_trans_nat : ∃ a b c : Nat, a ∣ b ∧ b ∣ c := ⟨3, 12, 36, by decide, by decide⟩
+theorem dvd_trans_nat : ∃ a b c : Nat, a ∣ b ∧ b ∣ c := ⟨3, 12, 36, ⟨4, rfl⟩, ⟨3, rfl⟩⟩
 
 /-- 3 divides 12 and 3 divides 21. -/
-theorem dvd_add_nat : ∃ a b c : Nat, a ∣ b ∧ a ∣ c := ⟨3, 12, 21, by decide, by decide⟩
+theorem dvd_add_nat : ∃ a b c : Nat, a ∣ b ∧ a ∣ c := ⟨3, 12, 21, ⟨4, rfl⟩, ⟨7, rfl⟩⟩
 
 /-- 17 and 5 have the same remainder modulo 6 (and c is any number). -/
 theorem mod_add_congr : ∃ a b c n : Nat, a % n = b % n := ⟨17, 5, 2, 6, by decide⟩
