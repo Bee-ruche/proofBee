@@ -84,7 +84,7 @@ of the hive, as proofBee's welcome tasks. Their source is plain arithmetic, so t
 meaning. How they were read before being published here:
 - each statement against what its name says, for the conventions no witness catches;
 - every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 64d0e9e, whose files are
-  those of the pin 954e664; the first two
+  those of the pins 954e664 and 66b7b43; the first two
   steps: allowed syntax, kernel, the statement's type, the axioms), each check under a second and about 110 MB; the
   third step (the second kernel) was not run on them. The proofs are kept out of the repository;
 - `Witnesses.lean`: values that meet the hypotheses of the six that have some, not degenerate (no zero divisor, no
