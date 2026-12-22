@@ -104,3 +104,28 @@ meaning. How they were read before being published here:
 | `two_digits_mod_nine` | `a` and `b` are any naturals, not digits: the general fact behind the test by 9, more than the name says |
 
 None is false or vacuous. Several are one step from a library lemma or a single `omega`: they are the welcome tier.
+
+## Further facts (22 December 2026)
+
+Fifteen statements added after the first forty, at the end of `Statements.lean`, none of the others changed. They are
+consequences of the grammars, or facts of the project's encoder and decoders, that the specification does not state in
+these words. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction and junk values;
+- a battery of one-step tactics (`decide`, `simp`, `omega`, `simp_all`, `grind`, `exact?`) on each statement's type,
+  with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 66b7b43; the first two
+  steps: allowed syntax, kernel, the statement's type, the axioms), each check under two seconds; the third step (the
+  second kernel) was not run on them. The proofs are kept out of the repository;
+- `Witnesses.lean`: values that meet each one's hypotheses, checked with no axiom.
+
+| Statements | Points read |
+| --- | --- |
+| `bu_terminator`, `bu_value_digits`, `bu_value_lt_length` | the structure of an unsigned encoding: the continuation bit, the value as base 2^7 digits, the value bounded by the length |
+| `bu_prefix_free`, `bs_prefix_free` | any two widths; `rest = []` is the whole conclusion, so a witness has an empty rest |
+| `bs_unique` | any two widths |
+| `bs_value_range_length` | `7 * bs.length - 1` never truncates: no encoding is empty |
+| `bu_pad_zero` | `7 * (init.length + 1) < N` is the room the added byte needs |
+| `bu_narrow` | at `N = 0` no encoding meets the length bound: nothing is claimed there |
+| `encode_u_length_le`, `encode_u_injective`, `encode_u_no_trailing_zero` | the project's encoder; `0 < k` since a value takes at least one byte |
+| `decode_u_append`, `decode_u_widen` | the project's decoder, on every input it accepts |
+| `inv_signed_injective` | on the range of `sN(N)` alone, `N ≥ 1`: outside it `invSigned` gives junk values |
