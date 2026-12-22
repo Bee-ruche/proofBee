@@ -265,4 +265,62 @@ theorem pow_ten_mod_nine (n : Nat) : 10 ^ n % 9 = 1 := sorry
 
 theorem two_digits_mod_nine (a b : Nat) : (10 * a + b) % 9 = (a + b) % 9 := sorry
 
+/-! ## Further facts of the encodings, the decoders and `$inv_signed_` -/
+
+/-- A sequence has one signed value, whatever the two widths it is read at. -/
+theorem bs_unique (N M : Nat) (bs : List Nat) (i j : Int) (h₁ : Bs N bs i) (h₂ : Bs M bs j) : i = j := sorry
+
+/-- The continuation bit: an encoding ends with its only byte below 2^7. -/
+theorem bu_terminator (N : Nat) (bs : List Nat) (n : Nat) (h : Bu N bs n) :
+    ∃ init last, bs = init ++ [last] ∧ last < 2 ^ 7 ∧ ∀ b ∈ init, 2 ^ 7 ≤ b := sorry
+
+/-- Unsigned encodings delimit themselves: no encoding is a proper prefix of another, at any widths. -/
+theorem bu_prefix_free (N M : Nat) (bs rest : List Nat) (n m : Nat) (h₁ : Bu N bs n) (h₂ : Bu M (bs ++ rest) m) :
+    rest = [] := sorry
+
+/-- Signed encodings delimit themselves too. -/
+theorem bs_prefix_free (N M : Nat) (bs rest : List Nat) (i j : Int) (h₁ : Bs N bs i) (h₂ : Bs M (bs ++ rest) j) :
+    rest = [] := sorry
+
+/-- The value of an unsigned encoding is its low seven bits of each byte, read in base 2^7, least significant first. -/
+theorem bu_value_digits (N : Nat) (bs : List Nat) (n : Nat) (h : Bu N bs n) :
+    n = bs.foldr (fun b acc => b % 2 ^ 7 + 2 ^ 7 * acc) 0 := sorry
+
+/-- An unsigned encoding of `k` bytes holds a value of at most `7 * k` bits. -/
+theorem bu_value_lt_length (N : Nat) (bs : List Nat) (n : Nat) (h : Bu N bs n) : n < 2 ^ (7 * bs.length) := sorry
+
+/-- A signed encoding of `k` bytes holds a signed value of at most `7 * k` bits. -/
+theorem bs_value_range_length (N : Nat) (bs : List Nat) (i : Int) (h : Bs N bs i) :
+    -2 ^ (7 * bs.length - 1) ≤ i ∧ i < 2 ^ (7 * bs.length - 1) := sorry
+
+/-- A trailing zero: while the width has room for another byte, an unsigned encoding may be made one byte longer, its
+value unchanged. -/
+theorem bu_pad_zero (N : Nat) (init : List Nat) (last n : Nat) (h : Bu N (init ++ [last]) n)
+    (room : 7 * (init.length + 1) < N) : Bu N (init ++ [last + 2 ^ 7, 0]) n := sorry
+
+/-- An encoding read at a width `M` is one at a width `N` when its value and its length fit `N`. -/
+theorem bu_narrow (N M : Nat) (bs : List Nat) (n : Nat) (h : Bu M bs n) (hn : n < 2 ^ N)
+    (hl : bs.length ≤ (N + 6) / 7) : Bu N bs n := sorry
+
+/-- The encoder uses no more than `k` bytes for a value of `7 * k` bits. -/
+theorem encode_u_length_le (n k : Nat) (hk : 0 < k) (hn : n < 2 ^ (7 * k)) : (encodeU n).length ≤ k := sorry
+
+/-- Two values have two different encodings by the encoder. -/
+theorem encode_u_injective (a b : Nat) (h : encodeU a = encodeU b) : a = b := sorry
+
+/-- The encoder never ends a longer encoding with a zero byte. -/
+theorem encode_u_no_trailing_zero (n : Nat) (h : 2 ^ 7 ≤ n) : (encodeU n).getLast? ≠ some 0 := sorry
+
+/-- The decoder looks no further than the encoding: bytes added after what it read are left in the rest. -/
+theorem decode_u_append (N : Nat) (bs extra rest : List Nat) (n : Nat) (h : decodeU N bs = some (n, rest)) :
+    decodeU N (bs ++ extra) = some (n, rest ++ extra) := sorry
+
+/-- What the decoder reads at a width, it reads the same at a larger one. -/
+theorem decode_u_widen (N M : Nat) (bs rest : List Nat) (n : Nat) (h : decodeU N bs = some (n, rest)) (hNM : N ≤ M) :
+    decodeU M bs = some (n, rest) := sorry
+
+/-- On the range of `sN(N)`, `$inv_signed_` gives two values two representatives. -/
+theorem inv_signed_injective (N : Nat) (i j : Int) (hN : 0 < N) (hi₁ : -2 ^ (N - 1) ≤ i) (hi₂ : i < 2 ^ (N - 1))
+    (hj₁ : -2 ^ (N - 1) ≤ j) (hj₂ : j < 2 ^ (N - 1)) (h : invSigned N i = invSigned N j) : i = j := sorry
+
 end Statements
