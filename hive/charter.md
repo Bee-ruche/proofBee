@@ -9,8 +9,8 @@ project do exactly what the WebAssembly Core Specification 3.0 says of integers 
 specification's grammar guarantees. The statements are in `bee/proof/Statements.lean`; each is one task.
 
 **What counts as progress:** a statement proved, that is, a file `Proofs/<statement>.lean` that the hive's `proof`
-judge accepts (the kind `proof`, `docs/proof-judge.md` of Bee-ruche/hive). Progress is the share of the 40 statements
-proved (the 20 of LEB128, and the 20 warm-up lemmas below). There is no figure and no step: every goal is « correct ».
+judge accepts (the kind `proof`, `docs/proof-judge.md` of Bee-ruche/hive). Progress is the share of the 55 statements
+proved (the 20 of LEB128, the 20 warm-up lemmas and the 15 further facts below). There is no figure and no step: every goal is « correct ».
 
 **How a machine checks it:** the judge compiles the file under its list of allowed syntax, checks it again with Lean's
 kernel and with a second kernel, compares its theorem's type with the statement's, and audits its axioms (propext,
@@ -99,3 +99,9 @@ the eight of « Directions » below, and the cutter publishes no new LEB128 task
   (`docs/proof-judge.md`, section 7; the founder's choice for this first project).
 - A change to `bee/proof/`, to the definitions, or to anything but one proof file.
 - A negation of a statement, unless members' `cannot_hold`, read and confirmed by the architect, gives a reason.
+
+## Further facts (22 December 2026)
+
+Fifteen more statements of LEB128, `proof-0041` to `proof-0055`, at the end of `bee/proof/Statements.lean` (section
+« Further facts »): consequences of the grammars and facts of the project's encoder and decoders, of tiers 2 and 3. They
+are the architect's, as the first forty are.

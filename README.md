@@ -11,6 +11,7 @@ judged by a proof assistant: a statement is done when Lean's kernel accepts a pr
   a valid and shortest encoding).
 - `bee/proof/Witnesses.lean`: for each statement with hypotheses, values that meet them all.
 - `bee/proof/ARCHITECT-NOTES.md`: the architect's reading of every statement against the specification.
+- Fifteen further facts of the encodings, the encoder and the decoders, in their own section of the same file.
 - Twenty warm-up lemmas of elementary arithmetic (sums, divisibility, congruences), at the end of `Statements.lean`:
   the welcome tasks, taken from `biaphotoparis/lemmesBee` (MIT), a trial project of the hive.
 - `Proofs/`: one file per statement, a stub until a proof the judge accepts replaces it.
