@@ -87,4 +87,62 @@ theorem mod_mul_congr : ∃ a b c n : Nat, a % n = b % n := ⟨17, 5, 2, 6, by d
 /-- 7 is odd. -/
 theorem odd_sq_mod_eight : ∃ n : Nat, n % 2 = 1 := ⟨7, by decide⟩
 
+/-! The further facts of the encodings, the decoders and `$inv_signed_`: all fifteen have hypotheses. Where the
+conclusion forces two of the values to be equal (`bs_prefix_free`'s empty rest, an injection's two arguments), the
+witness shows the other values are not degenerate. -/
+
+/-- 624485 again, its value as a `uN(64)`. -/
+theorem u64_624485 : Bu 64 [0xE5, 0x8E, 0x26] 624485 := by
+  have h := Bu.more (N := 64) (n := 0xE5) (by decide) (by decide) (by decide)
+    (Bu.more (N := 57) (n := 0x8E) (by decide) (by decide) (by decide)
+      (Bu.last (N := 50) (n := 0x26) (by decide) (by decide)))
+  simpa using h
+
+/-- -123456 again, as an `sN(33)`. -/
+theorem s33_minus_123456 : Bs 33 [0xC0, 0xBB, 0x78] (-123456) := by
+  have h := Bs.more (N := 33) (n := 0xC0) (i := -965) (by decide) (by decide) (by decide)
+    (Bs.more (N := 26) (n := 0xBB) (i := -8) (by decide) (by decide) (by decide)
+      (Bs.neg (N := 19) (n := 0x78) (by decide) (by decide) (by decide)))
+  simpa using h
+
+theorem bs_unique : ∃ (N M : Nat) (bs : List Nat) (i j : Int), Bs N bs i ∧ Bs M bs j :=
+  ⟨64, 33, _, _, _, s64_minus_123456, s33_minus_123456⟩
+
+theorem bu_terminator : ∃ (N : Nat) (bs : List Nat) (n : Nat), Bu N bs n := ⟨32, _, _, u32_624485⟩
+
+theorem bu_prefix_free : ∃ (N M : Nat) (bs rest : List Nat) (n m : Nat), Bu N bs n ∧ Bu M (bs ++ rest) m :=
+  ⟨32, 64, _, [], _, _, u32_624485, u64_624485⟩
+
+theorem bs_prefix_free : ∃ (N M : Nat) (bs rest : List Nat) (i j : Int), Bs N bs i ∧ Bs M (bs ++ rest) j :=
+  ⟨64, 33, _, [], _, _, s64_minus_123456, s33_minus_123456⟩
+
+theorem bu_value_digits : ∃ (N : Nat) (bs : List Nat) (n : Nat), Bu N bs n := ⟨32, _, _, u32_624485⟩
+
+theorem bu_value_lt_length : ∃ (N : Nat) (bs : List Nat) (n : Nat), Bu N bs n := ⟨32, _, _, u32_624485⟩
+
+theorem bs_value_range_length : ∃ (N : Nat) (bs : List Nat) (i : Int), Bs N bs i := ⟨64, _, _, s64_minus_123456⟩
+
+theorem bu_pad_zero : ∃ (N : Nat) (init : List Nat) (last n : Nat),
+    Bu N (init ++ [last]) n ∧ 7 * (init.length + 1) < N :=
+  ⟨32, [0xE5, 0x8E], 0x26, 624485, u32_624485, by decide⟩
+
+theorem bu_narrow : ∃ (N M : Nat) (bs : List Nat) (n : Nat), Bu M bs n ∧ n < 2 ^ N ∧ bs.length ≤ (N + 6) / 7 :=
+  ⟨32, 64, [0xE5, 0x8E, 0x26], 624485, u64_624485, by decide, by decide⟩
+
+theorem encode_u_length_le : ∃ n k : Nat, 0 < k ∧ n < 2 ^ (7 * k) := ⟨624485, 3, by decide, by decide⟩
+
+theorem encode_u_injective : ∃ a b : Nat, encodeU a = encodeU b := ⟨624485, 624485, rfl⟩
+
+theorem encode_u_no_trailing_zero : ∃ n : Nat, 2 ^ 7 ≤ n := ⟨624485, by decide⟩
+
+theorem decode_u_append : ∃ (N : Nat) (bs extra rest : List Nat) (n : Nat), decodeU N bs = some (n, rest) :=
+  ⟨32, [0xE5, 0x8E, 0x26, 0x07], [0xFF], [0x07], 624485, by decide⟩
+
+theorem decode_u_widen : ∃ (N M : Nat) (bs rest : List Nat) (n : Nat), decodeU N bs = some (n, rest) ∧ N ≤ M :=
+  ⟨32, 64, [0xE5, 0x8E, 0x26, 0x07], [0x07], 624485, by decide, by decide⟩
+
+theorem inv_signed_injective : ∃ (N : Nat) (i j : Int), 0 < N ∧ -2 ^ (N - 1) ≤ i ∧ i < 2 ^ (N - 1) ∧
+    -2 ^ (N - 1) ≤ j ∧ j < 2 ^ (N - 1) ∧ invSigned N i = invSigned N j :=
+  ⟨64, -123456, -123456, by decide, by decide, by decide, by decide, by decide, rfl⟩
+
 end Witnesses
