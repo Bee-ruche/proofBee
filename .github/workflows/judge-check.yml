@@ -1,6 +1,6 @@
 # The judge's side of the statements, on each pull request: the statements and their witnesses compiled in the hive's
-# proof judge image, without network, each statement of the manifest found there as a theorem whose body is left open
-# and with its stub in Proofs/, every witness free of any axiom; then the question the hive's judge asks of the tip
+# proof judge image, without network, each statement of the manifest found there as a theorem, with a file of its name
+# in Proofs/, every witness the module holds free of any axiom; then the question the hive's judge asks of the tip
 # itself (« does the machine work? », docs/proof-judge.md of Bee-ruche/hive), for the first statement of the manifest.
 # No proof is judged here.
 #
