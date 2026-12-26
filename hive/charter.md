@@ -84,7 +84,7 @@ workers'. A proof file imports no other proof: a task of tier 3 writes its own h
 
 Twenty lemmas of elementary arithmetic (sums, divisibility, congruences on the natural numbers), taken with their names
 and text from `biaphotoparis/lemmesBee` (commit f0b3edb, MIT), a trial project of the hive, are proofBee's welcome tasks:
-`proof-0021` to `proof-0040`, at the end of `bee/proof/Statements.lean` (section « Warm-up »). They need nothing of
+`proof-0021` to `proof-0040`, in `bee/proof/Statements.lean` (section « Warm-up »). They need nothing of
 LEB128 and are open beside the tiers above, not instead of them: a first task for a new member once the project takes more
 accounts than its own (`members.only`), or for a smaller model
 (their own tiers 1 to 3, as lemmesBee gave them). They were proved under the judge's programs before being published here
