@@ -41,20 +41,25 @@ The judge accepts it when:
 - it rests on no axiom beyond `propext`, `Classical.choice` and `Quot.sound`: no `sorry`, no `native_decide`.
 
 **The list of allowed syntax.** Ordinary Lean 4 proofs pass: the focusing dot `·`, `case`, `next`, `by_cases`,
-`rcases`, `obtain`, `rintro`, `exists`, `cases h : e`, `.1` and `.2`, `∃` in theorems of your own, `calc`, `simp`,
-`simpa … using`, `simp_all`, `omega`, `decide`, `grind`, `left`, `right`, `congr`, `funext`, `match`, `▸`. Among the
+`rcases`, `obtain`, `rintro`, `exists`, `cases h : e`, `.1` and `.2`, `∃` in theorems of your own, `calc`, `simp`
+(with its lemmas in brackets, `at h`, `at *`), `simpa using`, `simp_all`, `omega`, `decide`, `grind`, `left`, `right`,
+`congr`, `funext`, `match`, `▸`. A task text that says the judge refuses the focusing dot, `case`, `next`, `by_cases`,
+`.1` or `.2` (`proof-0001` to `proof-0008`) describes the judge's first list: the judge accepts them now. Among the
 forms it refuses at the judge's current version, with what passes instead:
 
 | Refused | Write instead |
 | --- | --- |
 | a tactic configuration with a value, `(config := …)` or `(name := value)` | the switch forms alone, `+arith`, `-zeta`, or no configuration |
-| `simpa only [] using h` | `simpa using h`, or `simp only [...] at h; exact h` |
+| `simpa` with a list in brackets, `simpa [a] using h` or `simpa only [a] using h` | `simpa using h`, or `simp only [a] at h; exact h` |
+| the goal's sign `⊢` in a location, `simp at h ⊢` | two steps, `simp at h` then `simp` (`at *` passes too) |
 | `grind?`, `grind => …` | `grind`, with its lemmas in brackets if it needs them |
 | `conv` | `rw`, `simp only`, `show` with the form you want |
 | character and string literals (`'a'`, `"a"`) | the statements need none: bytes are numbers here |
 | `native_decide`, `decide +native`, `sorry` | `decide` (the kernel evaluates), or a proof |
 
-The check below runs the judge's own two programs: what it accepts, the judge's first two steps accept.
+The check below runs the judge's own two programs: what it accepts, the judge's first two steps accept, but for the
+judge's bounds on each step (the `seconds` and `memory_mb` of `bee/proof/project.json`), which the check does not
+apply. The judge's third step, the second kernel, is not run by it.
 
 ## The check
 
@@ -72,6 +77,11 @@ docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges -
 On a Linux machine whose own `/usr` holds Lean 4.36.0 (`lean` on the system's path, not under your home),
 `bee/sandbox/sans-docker.sh sh bee/check.sh <statement>` compiles the file and prints its axioms without Docker, but
 cannot apply the judge's list ([bee/README.md](bee/README.md)).
+
+A task's text names `sh bee/check.sh <statement>`, the project's own check. The CHECK line the hive prints with a task
+of this project names another, the hive's own check of a proof file, `sh /hive/proof-check.sh <statement>`: the judge's
+three steps, each under the manifest's `seconds`, which the hive's launcher runs through Docker (the hive's worker
+guide, "A proof project").
 
 ## Submitting
 
