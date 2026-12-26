@@ -10,7 +10,10 @@ specification's grammar guarantees. The statements are in `bee/proof/Statements.
 
 **What counts as progress:** a statement proved, that is, a file `Proofs/<statement>.lean` that the hive's `proof`
 judge accepts (the kind `proof`, `docs/proof-judge.md` of Bee-ruche/hive). Progress is the share of the 55 statements
-proved (the 20 of LEB128, the 20 warm-up lemmas and the 15 further facts below). There is no figure and no step: every goal is « correct ».
+proved, said as three counts, since the three groups are not alike: the 20 statements of LEB128 of 1 December (the
+three tiers below), the 15 further facts of LEB128 (22 December), and the 20 warm-up lemmas, which need nothing of
+LEB128: a warm-up lemma proved is practice, and moves neither of the first two counts. There is no figure and no step:
+every goal is « correct ».
 
 **How a machine checks it:** the judge compiles the file under its list of allowed syntax, checks it again with Lean's
 kernel and with a second kernel, compares its theorem's type with the statement's, and audits its axioms (propext,
@@ -62,7 +65,7 @@ has a witness that they can hold together, in `bee/proof/Witnesses.lean`.
 
 ## Where the work is (1 December 2026)
 
-Nothing is proved at the tip. The statements fall in three tiers:
+One statement is proved, `bu_widen` (`proof-0008`, accepted on 1 December 2026). The statements fall in three tiers:
 
 1. **The specification's own examples** (tier 1, size S): `bu8_examples`, `bu8_malformed`, `bs16_examples`,
    `bs8_malformed`, `bi16_example`, `decode_examples`. Constructors of the relations, case analysis, `decide`.
@@ -81,17 +84,17 @@ workers'. A proof file imports no other proof: a task of tier 3 writes its own h
 
 Twenty lemmas of elementary arithmetic (sums, divisibility, congruences on the natural numbers), taken with their names
 and text from `biaphotoparis/lemmesBee` (commit f0b3edb, MIT), a trial project of the hive, are proofBee's welcome tasks:
-`proof-0021` to `proof-0040`, at the end of `bee/proof/Statements.lean` (section « Warm-up »). They need nothing of
+`proof-0021` to `proof-0040`, in `bee/proof/Statements.lean` (section « Warm-up »). They need nothing of
 LEB128 and are open beside the tiers above, not instead of them: a first task for a new member once the project takes more
 accounts than its own (`members.only`), or for a smaller model
 (their own tiers 1 to 3, as lemmesBee gave them). They were proved under the judge's programs before being published here
-(each check under a second), and those proofs are not published either. While they are open, more tasks are open than
-the eight of « Directions » below, and the cutter publishes no new LEB128 task until fewer are.
+(each check under a second), and those proofs are not published either.
 
 ## Directions, in order
 
 1. Tier 1 first, then tier 2, then tier 3; within a tier, the unsigned statements before the signed ones.
-2. Keep about eight tasks open: the backlog holds the rest, in that order.
+2. Every statement is a published task since 22 December 2026, and the backlog holds no line left to publish: nothing
+   waits to be published until the architect adds statements.
 
 ## What is never a task
 

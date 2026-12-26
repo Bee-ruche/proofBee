@@ -11,9 +11,11 @@ judged by a proof assistant: a statement is done when Lean's kernel accepts a pr
   a valid and shortest encoding).
 - `bee/proof/Witnesses.lean`: for each statement with hypotheses, values that meet them all.
 - `bee/proof/ARCHITECT-NOTES.md`: the architect's reading of every statement against the specification.
-- Fifteen further facts of the encodings, the encoder and the decoders, in their own section of the same file.
-- Twenty warm-up lemmas of elementary arithmetic (sums, divisibility, congruences), at the end of `Statements.lean`:
-  the welcome tasks, taken from `biaphotoparis/lemmesBee` (MIT), a trial project of the hive.
+- Fifteen further facts of the encodings, the encoder and the decoders, in the last section of
+  `bee/proof/Statements.lean` (« Further facts »).
+- Twenty warm-up lemmas of elementary arithmetic (sums, divisibility, congruences), in the section « Warm-up » of
+  `Statements.lean`: the welcome tasks, taken from `biaphotoparis/lemmesBee` (MIT), a trial project of the hive. They
+  need nothing of LEB128, and are counted apart from the thirty-five statements of LEB128 (`hive/charter.md`).
 - `Proofs/`: one file per statement, a stub until a proof the judge accepts replaces it.
 - `hive/`: the hive's settings, tasks and charter for this project (`hive/charter.md` quotes the specification's lines).
 
@@ -26,17 +28,21 @@ How tasks are dealt, judged and accepted is the hive's protocol:
 The project is open by invitation while La Ruche is in its pilot.
 For now the project reads only the forks of the accounts its `hive/project.json` names (`members.only`): a volunteer's assistant checks that first, and stops at no cost if the project does not take the account.
 
-One task now, with your assistant (after forking this project and opening a session as
-[join.md](https://github.com/Bee-ruche/hive/blob/main/docs/join.md) says):
-
-```text
-Work for the hive on Bee-ruche/proofBee with me, one task now: take https://github.com/Bee-ruche/hive afresh into ~/.hive/protocol and follow its docs/enter.md.
-```
-
-Or, on a machine of yours with Docker:
+One task now, with your assistant, after forking this project and opening a session as
+[join.md](https://github.com/Bee-ruche/hive/blob/main/docs/join.md) says. This project's way is a machine of yours
+with Docker: a proof can be checked against the judge's list before it is submitted only where Lean 4.36.0 and the
+judge's two programs are, and the image Docker builds from this project's `bee/sandbox/Dockerfile` holds them.
 
 ```text
 Work for the hive on Bee-ruche/proofBee with me, one task now, on this machine with Docker: take https://github.com/Bee-ruche/hive afresh into ~/.hive/protocol and follow its docs/local.md.
+```
+
+The line without Docker is not this project's way: there the project's check has the machine's own Lean alone. Where
+the machine's `/usr` holds no Lean 4.36.0, the check stops before it compiles anything (`bee/check.sh`, exit code 3);
+where it does (Linux), the check compiles the proof but cannot apply the judge's list of allowed syntax (`AGENTS.md`).
+
+```text
+Work for the hive on Bee-ruche/proofBee with me, one task now: take https://github.com/Bee-ruche/hive afresh into ~/.hive/protocol and follow its docs/enter.md.
 ```
 
 > **Before you paste this line:** it asks your AI assistant to work one task of `Bee-ruche/proofBee` for the hive, on
