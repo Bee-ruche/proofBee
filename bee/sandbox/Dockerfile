@@ -1,6 +1,6 @@
 # The sandbox of proofBee, as an image: the hive's proof judge's own system, Lean release and two programs, and
 # nothing of yours. The same base, Lean 4.36.0 by the same digest, and the judge's checker and list of allowed syntax
-# taken from Bee-ruche/hive at the commit .github/workflows/hive.yml runs (5d2b4938a30784d79d561b13e01a9dacf97c9eb2),
+# taken from Bee-ruche/hive at the commit .github/workflows/hive.yml runs (3c4ba130a39c96c8e04ac35472d1c02e0ebefc87),
 # each file held to its SHA-256: what bee/check.sh accepts here, the judge's first two steps accept. Move the commit
 # and the digests below together with hive.yml.
 #
@@ -21,7 +21,7 @@ RUN curl -fsSL --retry 5 -o /tmp/lean.tar.zst \
 
 ENV PATH=/opt/lean/bin:$PATH
 
-RUN set -e; hive=https://raw.githubusercontent.com/Bee-ruche/hive/5d2b4938a30784d79d561b13e01a9dacf97c9eb2/tools/judge/proof; \
+RUN set -e; hive=https://raw.githubusercontent.com/Bee-ruche/hive/3c4ba130a39c96c8e04ac35472d1c02e0ebefc87/tools/judge/proof; \
     mkdir -p /opt/bee/checker /opt/bee/bin; cd /opt/bee; \
     curl -fsSL --retry 5 -o checker/Compile.lean "$hive/checker/Compile.lean"; \
     curl -fsSL --retry 5 -o checker/Verify.lean "$hive/checker/Verify.lean"; \
