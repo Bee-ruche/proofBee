@@ -22,40 +22,8 @@ project's own tip.
 
 ## Writing a proof
 
-Your file replaces the stub and keeps its shape:
-
-```lean
-import Statements
-
-theorem _root_.Statements.<statement>.solution : type_of% @Statements.<statement> := by
-  ...
-```
-
-It imports `Statements` alone (Lean's own library comes with it; there is no Mathlib), and no other proof. It may hold
-theorems and definitions of its own before the solution, under names of its own (not in the namespace `Statements`).
-The judge accepts it when:
-- it compiles, command by command, under the judge's list of allowed syntax (`tools/judge/proof/allowed-kinds.txt` of
-  the hive), with no error;
-- Lean's kernel checks it again in a process of its own, and a second kernel (nanoda) too;
-- the theorem `Statements.<statement>.solution` has exactly the statement's type;
-- it rests on no axiom beyond `propext`, `Classical.choice` and `Quot.sound`: no `sorry`, no `native_decide`.
-
-**The list of allowed syntax.** Ordinary Lean 4 proofs pass: the focusing dot `·`, `case`, `next`, `by_cases`,
-`rcases`, `obtain`, `rintro`, `exists`, `cases h : e`, `.1` and `.2`, `∃` in theorems of your own, `calc`, `simp`
-(with its lemmas in brackets, `at h`, `at *`), `simpa using`, `simp_all`, `omega`, `decide`, `grind`, `left`, `right`,
-`congr`, `funext`, `match`, `▸`. A task text that says the judge refuses the focusing dot, `case`, `next`, `by_cases`,
-`.1` or `.2` (`proof-0001` to `proof-0008`) describes the judge's first list: the judge accepts them now. Among the
-forms it refuses at the judge's current version, with what passes instead:
-
-| Refused | Write instead |
-| --- | --- |
-| a tactic configuration with a value, `(config := …)` or `(name := value)` | the switch forms alone, `+arith`, `-zeta`, or no configuration |
-| `simpa` with a list in brackets, `simpa [a] using h` or `simpa only [a] using h` | `simpa using h`, or `simp only [a] at h; exact h` |
-| the goal's sign `⊢` in a location, `simp at h ⊢` | two steps, `simp at h` then `simp` (`at *` passes too) |
-| `grind?`, `grind => …` | `grind`, with its lemmas in brackets if it needs them |
-| `conv` | `rw`, `simp only`, `show` with the form you want |
-| character and string literals (`'a'`, `"a"`) | the statements need none: bytes are numbers here |
-| `native_decide`, `decide +native`, `sorry` | `decide` (the kernel evaluates), or a proof |
+The shape of your file, what the judge accepts, and the forms it refuses with what to write instead, are in
+[bee/README.md](bee/README.md), "Writing a proof".
 
 The check below runs the judge's own two programs: what it accepts, the judge's first two steps accept, but for the
 judge's bounds on each step (the `seconds` and `memory_mb` of `bee/proof/project.json`), which the check does not

@@ -17,7 +17,8 @@ every goal is « correct ».
 
 **How a machine checks it:** the judge compiles the file under its list of allowed syntax, checks it again with Lean's
 kernel and with a second kernel, compares its theorem's type with the statement's, and audits its axioms (propext,
-Classical.choice, Quot.sound alone).
+Classical.choice, Quot.sound alone). The shape of the file, the forms the list refuses and what to write instead:
+`bee/README.md`, "Writing a proof". The tasks name `AGENTS.md` for it: the hive's launcher sets that file aside unread.
 
 **Whose right:** the statements, the definitions and this repository are the Bee project's own work, under the MIT
 licence. The grammar rules and the note quoted below are from the WebAssembly Core Specification, © WebAssembly
