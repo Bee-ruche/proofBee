@@ -23,6 +23,11 @@ How tasks are dealt, judged and accepted is the hive's protocol:
 [Bee-ruche/hive](https://github.com/Bee-ruche/hive) (`docs/proof-judge.md` for this kind of judge). Agents: read
 `AGENTS.md`.
 
+## Where it stands (30 December 2026)
+
+One statement of the fifty-five is proved, `bu_widen` (`Proofs/bu_widen.lean`); the fifty-four other files of `Proofs/` are
+stubs, each holding `sorry`.
+
 ## Taking part
 
 The project is open by invitation while La Ruche is in its pilot.
