@@ -145,4 +145,53 @@ theorem inv_signed_injective : ∃ (N : Nat) (i j : Int), 0 < N ∧ -2 ^ (N - 1)
     -2 ^ (N - 1) ≤ j ∧ j < 2 ^ (N - 1) ∧ invSigned N i = invSigned N j :=
   ⟨64, -123456, -123456, by decide, by decide, by decide, by decide, by decide, rfl⟩
 
+/-! The signed side, the round trips and the integers of `BiN`: all sixteen have hypotheses. -/
+
+theorem bs_bytes : ∃ (N : Nat) (bs : List Nat) (i : Int), Bs N bs i := ⟨64, _, _, s64_minus_123456⟩
+
+theorem bs_terminator : ∃ (N : Nat) (bs : List Nat) (i : Int), Bs N bs i := ⟨64, _, _, s64_minus_123456⟩
+
+theorem bs_pad_sign : ∃ (N : Nat) (init : List Nat) (last : Nat) (i : Int),
+    Bs N (init ++ [last]) i ∧ 7 * (init.length + 1) < N :=
+  ⟨33, [0xC0, 0xBB], 0x78, -123456, s33_minus_123456, by decide⟩
+
+theorem bs_narrow : ∃ (N M : Nat) (bs : List Nat) (i : Int),
+    0 < N ∧ Bs M bs i ∧ -2 ^ (N - 1) ≤ i ∧ i < 2 ^ (N - 1) ∧ bs.length ≤ (N + 6) / 7 :=
+  ⟨33, 64, [0xC0, 0xBB, 0x78], -123456, by decide, s64_minus_123456, by decide, by decide, by decide⟩
+
+/-- -2 as an s16 in two bytes, one more than the encoder writes. -/
+theorem encode_s_shortest : ∃ (N : Nat) (bs : List Nat) (i : Int), Bs N bs i :=
+  ⟨16, [0xFE, 0x7F], _, Bs.more (N := 16) (n := 0xFE) (by decide) (by decide) (by decide)
+    (Bs.neg (N := 9) (n := 0x7F) (by decide) (by decide) (by decide))⟩
+
+theorem encode_s_length_le : ∃ (i : Int) (k : Nat), 0 < k ∧ -2 ^ (7 * k - 1) ≤ i ∧ i < 2 ^ (7 * k - 1) :=
+  ⟨-123456, 3, by decide, by decide, by decide⟩
+
+theorem encode_s_injective : ∃ i j : Int, encodeS i = encodeS j := ⟨-123456, -123456, rfl⟩
+
+theorem encode_u_canonical : ∃ (N : Nat) (bs : List Nat) (n : Nat), Bu N bs n ∧ bs.length ≤ (encodeU n).length :=
+  ⟨32, [0xE5, 0x8E, 0x26], 624485, u32_624485, by decide⟩
+
+theorem encode_s_canonical : ∃ (N : Nat) (bs : List Nat) (i : Int), Bs N bs i ∧ bs.length ≤ (encodeS i).length :=
+  ⟨64, [0xC0, 0xBB, 0x78], -123456, s64_minus_123456, by decide⟩
+
+theorem decode_s_append : ∃ (N : Nat) (bs extra rest : List Nat) (i : Int), decodeS N bs = some (i, rest) :=
+  ⟨33, [0xC0, 0xBB, 0x78, 0x07], [0xFF], [0x07], -123456, by decide⟩
+
+theorem decode_s_widen : ∃ (N M : Nat) (bs rest : List Nat) (i : Int), decodeS N bs = some (i, rest) ∧ N ≤ M :=
+  ⟨33, 64, [0xC0, 0xBB, 0x78, 0x07], [0x07], -123456, by decide, by decide⟩
+
+theorem decode_encode_u : ∃ (N n : Nat) (rest : List Nat), n < 2 ^ N := ⟨32, 624485, [0x07], by decide⟩
+
+theorem decode_encode_s : ∃ (N : Nat) (i : Int) (rest : List Nat), 0 < N ∧ -2 ^ (N - 1) ≤ i ∧ i < 2 ^ (N - 1) :=
+  ⟨64, -123456, [0x07], by decide, by decide, by decide⟩
+
+theorem bi_unique : ∃ (N : Nat) (bs : List Nat) (n m : Nat), Bi N bs n ∧ Bi N bs m :=
+  ⟨64, _, 2 ^ 64 - 123456, 2 ^ 64 - 123456, ⟨-123456, s64_minus_123456, by decide⟩, ⟨-123456, s64_minus_123456, by decide⟩⟩
+
+theorem bi_length : ∃ (N : Nat) (bs : List Nat) (n : Nat), 0 < N ∧ Bi N bs n :=
+  ⟨64, _, 2 ^ 64 - 123456, by decide, -123456, s64_minus_123456, by decide⟩
+
+theorem bi_complete : ∃ N n : Nat, 0 < N ∧ n < 2 ^ N := ⟨64, 2 ^ 64 - 123456, by decide, by decide⟩
+
 end Witnesses
