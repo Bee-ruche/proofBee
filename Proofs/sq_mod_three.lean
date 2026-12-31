@@ -1,4 +1,7 @@
 import Statements
 
--- Not proved yet: the judge refuses this stub, so the tip fails the task until a proof replaces it.
-theorem _root_.Statements.sq_mod_three.solution : type_of% @Statements.sq_mod_three := sorry
+theorem _root_.Statements.sq_mod_three.solution : type_of% @Statements.sq_mod_three := by
+  intro n
+  have h : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
+  rw [Nat.pow_mod]
+  rcases h with h | h | h <;> rw [h] <;> decide
