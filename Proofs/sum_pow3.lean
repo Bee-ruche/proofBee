@@ -1,4 +1,10 @@
 import Statements
 
--- Not proved yet: the judge refuses this stub, so the tip fails the task until a proof replaces it.
-theorem _root_.Statements.sum_pow3.solution : type_of% @Statements.sum_pow3 := sorry
+theorem _root_.Statements.sum_pow3.solution : type_of% @Statements.sum_pow3 := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [List.range_succ, List.map_append, List.sum_append, Nat.pow_succ]
+    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+    omega
