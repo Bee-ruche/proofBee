@@ -323,4 +323,70 @@ theorem decode_u_widen (N M : Nat) (bs rest : List Nat) (n : Nat) (h : decodeU N
 theorem inv_signed_injective (N : Nat) (i j : Int) (hN : 0 < N) (hi₁ : -2 ^ (N - 1) ≤ i) (hi₂ : i < 2 ^ (N - 1))
     (hj₁ : -2 ^ (N - 1) ≤ j) (hj₂ : j < 2 ^ (N - 1)) (h : invSigned N i = invSigned N j) : i = j := sorry
 
+/-! ## The signed side, the round trips and the uninterpreted integers
+
+What the sections above say of the unsigned encodings, said of the signed ones; that the shortest encoding is the
+encoder's alone; that each decoder reads back what its encoder writes; and the integers of `BiN`. -/
+
+/-- `Bbyte`: a signed encoding is made of bytes too. -/
+theorem bs_bytes (N : Nat) (bs : List Nat) (i : Int) (h : Bs N bs i) : ∀ b ∈ bs, b < 2 ^ 8 := sorry
+
+/-- The continuation bit: a signed encoding ends with its only byte below 2^7. -/
+theorem bs_terminator (N : Nat) (bs : List Nat) (i : Int) (h : Bs N bs i) :
+    ∃ init last, bs = init ++ [last] ∧ last < 2 ^ 7 ∧ ∀ b ∈ init, 2 ^ 7 ≤ b := sorry
+
+/-- The sign extended: while the width has room for another byte, a signed encoding may be made one byte longer, its
+value unchanged, by 0x00 where its last byte's sign bit is 0 and by 0x7F where it is 1. -/
+theorem bs_pad_sign (N : Nat) (init : List Nat) (last : Nat) (i : Int) (h : Bs N (init ++ [last]) i)
+    (room : 7 * (init.length + 1) < N) :
+    Bs N (init ++ [last + 2 ^ 7, if last < 2 ^ 6 then 0x00 else 0x7F]) i := sorry
+
+/-- A signed encoding read at a width `M` is one at a width `N ≥ 1` when its value and its length fit `N`. -/
+theorem bs_narrow (N M : Nat) (bs : List Nat) (i : Int) (hN : 0 < N) (h : Bs M bs i) (h₁ : -2 ^ (N - 1) ≤ i)
+    (h₂ : i < 2 ^ (N - 1)) (hl : bs.length ≤ (N + 6) / 7) : Bs N bs i := sorry
+
+/-- The signed encoder's output is the shortest: no encoding of the same value, at any width, has fewer bytes. -/
+theorem encode_s_shortest (N : Nat) (bs : List Nat) (i : Int) (h : Bs N bs i) :
+    (encodeS i).length ≤ bs.length := sorry
+
+/-- The signed encoder uses no more than `k` bytes for a signed value of `7 * k` bits. -/
+theorem encode_s_length_le (i : Int) (k : Nat) (hk : 0 < k) (h₁ : -2 ^ (7 * k - 1) ≤ i) (h₂ : i < 2 ^ (7 * k - 1)) :
+    (encodeS i).length ≤ k := sorry
+
+/-- Two signed values have two different encodings by the signed encoder. -/
+theorem encode_s_injective (i j : Int) (h : encodeS i = encodeS j) : i = j := sorry
+
+/-- The shortest unsigned encoding is unique: one no longer than the encoder's is the encoder's. -/
+theorem encode_u_canonical (N : Nat) (bs : List Nat) (n : Nat) (h : Bu N bs n)
+    (hl : bs.length ≤ (encodeU n).length) : bs = encodeU n := sorry
+
+/-- The shortest signed encoding is unique too. -/
+theorem encode_s_canonical (N : Nat) (bs : List Nat) (i : Int) (h : Bs N bs i)
+    (hl : bs.length ≤ (encodeS i).length) : bs = encodeS i := sorry
+
+/-- The signed decoder looks no further than the encoding: bytes added after what it read are left in the rest. -/
+theorem decode_s_append (N : Nat) (bs extra rest : List Nat) (i : Int) (h : decodeS N bs = some (i, rest)) :
+    decodeS N (bs ++ extra) = some (i, rest ++ extra) := sorry
+
+/-- What the signed decoder reads at a width, it reads the same at a larger one. -/
+theorem decode_s_widen (N M : Nat) (bs rest : List Nat) (i : Int) (h : decodeS N bs = some (i, rest)) (hNM : N ≤ M) :
+    decodeS M bs = some (i, rest) := sorry
+
+/-- The decoder reads back every `uN(N)` value the encoder writes, and leaves what follows it. -/
+theorem decode_encode_u (N n : Nat) (rest : List Nat) (hn : n < 2 ^ N) :
+    decodeU N (encodeU n ++ rest) = some (n, rest) := sorry
+
+/-- The signed decoder reads back every `sN(N)` value the signed encoder writes (`N ≥ 1`), and leaves what follows it. -/
+theorem decode_encode_s (N : Nat) (i : Int) (rest : List Nat) (hN : 0 < N) (h₁ : -2 ^ (N - 1) ≤ i)
+    (h₂ : i < 2 ^ (N - 1)) : decodeS N (encodeS i ++ rest) = some (i, rest) := sorry
+
+/-- A sequence encodes at most one value as an `iN(N)`. -/
+theorem bi_unique (N : Nat) (bs : List Nat) (n m : Nat) (h₁ : Bi N bs n) (h₂ : Bi N bs m) : n = m := sorry
+
+/-- An encoding as an `iN(N)` has at most ceil(N/7) bytes, for `N ≥ 1`. -/
+theorem bi_length (N : Nat) (bs : List Nat) (n : Nat) (hN : 0 < N) (h : Bi N bs n) : bs.length ≤ (N + 6) / 7 := sorry
+
+/-- Every `iN(N)` value has an encoding (`N ≥ 1`). -/
+theorem bi_complete (N n : Nat) (hN : 0 < N) (hn : n < 2 ^ N) : ∃ bs, Bi N bs n := sorry
+
 end Statements
