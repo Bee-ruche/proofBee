@@ -9,9 +9,9 @@ project do exactly what the WebAssembly Core Specification 3.0 says of integers 
 specification's grammar guarantees. The statements are in `bee/proof/Statements.lean`; each is one task.
 
 **What counts as progress:** a statement proved, that is, a file `Proofs/<statement>.lean` that the hive's `proof`
-judge accepts (the kind `proof`, `docs/proof-judge.md` of Bee-ruche/hive). Progress is the share of the 71 statements
+judge accepts (the kind `proof`, `docs/proof-judge.md` of Bee-ruche/hive). Progress is the share of the 87 statements
 proved, said as three counts, since the three groups are not alike: the 20 statements of LEB128 of 1 December (the
-three tiers below), the 31 further facts of LEB128 (15 of 22 December, 16 of 31 December), and the 20 warm-up lemmas, which need nothing of
+three tiers below), the 47 further facts of LEB128 (15 of 22 December, 32 of 31 December), and the 20 warm-up lemmas, which need nothing of
 LEB128: a warm-up lemma proved is practice, and moves neither of the first two counts. There is no figure and no step:
 every goal is « correct ».
 
@@ -94,8 +94,8 @@ accounts than its own (`members.only`), or for a smaller model
 ## Directions, in order
 
 1. Tier 1 first, then tier 2, then tier 3; within a tier, the unsigned statements before the signed ones.
-2. The first 55 statements are published tasks since 22 December 2026; the 16 of 31 December are in the backlog, which
-   the cutter publishes as tasks end. After them nothing waits until the architect adds statements.
+2. The first 55 statements are published tasks since 22 December 2026; the 32 of 31 December go through the backlog,
+   which the cutter publishes as tasks end. After them nothing waits until the architect adds statements.
 
 ## What is never a task
 
@@ -115,4 +115,12 @@ are the architect's, as the first forty are.
 Sixteen more statements of LEB128, `proof-0063` to `proof-0078`, at the end of `bee/proof/Statements.lean`, of tiers 2
 and 3: what the sections before say of the unsigned encodings, encoder and decoder, said of the signed ones; the
 shortest encoding unique; each decoder reading back what its encoder writes; and the integers of `BiN`. They are the
+architect's, as the others are.
+
+## What the bytes say, what the decoders refuse, and the lengths (31 December 2026)
+
+Sixteen more statements of LEB128, `proof-0079` to `proof-0094`, at the end of `bee/proof/Statements.lean`, of tiers 1 to
+3: the value and the sign read on the bytes of a signed encoding; the unsigned and the signed readings of one sequence;
+what a decoder's refusal means and how many bytes it reads; the exact length of each encoder's output, and which encodings
+are theirs; every length the grammar leaves to a value; and `$inv_signed_` as a reduction modulo 2^N. They are the
 architect's, as the others are.

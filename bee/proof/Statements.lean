@@ -389,4 +389,78 @@ theorem bi_length (N : Nat) (bs : List Nat) (n : Nat) (hN : 0 < N) (h : Bi N bs 
 /-- Every `iN(N)` value has an encoding (`N ≥ 1`). -/
 theorem bi_complete (N n : Nat) (hN : 0 < N) (hn : n < 2 ^ N) : ∃ bs, Bi N bs n := sorry
 
+/-! ## What the bytes say, what the decoders refuse, and the lengths an encoding may have
+
+The value and the sign read on the bytes of a signed encoding; the unsigned and the signed readings of one sequence; what
+a decoder's refusal means and how many bytes it reads; the exact length of the encoders' output, and which encodings are
+theirs; every length the grammar leaves to a value; and `$inv_signed_` as a reduction modulo 2^N. -/
+
+/-- The value of a signed encoding is the low seven bits of each byte, read in base 2^7, least significant first, less
+2^(7 * k) for its `k` bytes when the sign bit (2^6) of the last one is 1. -/
+theorem bs_value_digits (N : Nat) (init : List Nat) (last : Nat) (i : Int) (h : Bs N (init ++ [last]) i) :
+    i = (((init ++ [last]).foldr (fun b acc => b % 2 ^ 7 + 2 ^ 7 * acc) 0 : Nat) : Int) -
+      (if last < 2 ^ 6 then 0 else 2 ^ (7 * (init.length + 1))) := sorry
+
+/-- The sign bit: a signed encoding gives a negative value exactly when bit 2^6 of its last byte is 1. -/
+theorem bs_sign (N : Nat) (init : List Nat) (last : Nat) (i : Int) (h : Bs N (init ++ [last]) i) :
+    i < 0 ↔ 2 ^ 6 ≤ last := sorry
+
+/-- An unsigned encoding whose last byte has its sign bit at 0 is a signed encoding of the same value, one bit wider. -/
+theorem bs_of_bu (N : Nat) (init : List Nat) (last n : Nat) (h : Bu N (init ++ [last]) n) (hl : last < 2 ^ 6) :
+    Bs (N + 1) (init ++ [last]) (n : Int) := sorry
+
+/-- A signed encoding of a value that is not negative is an unsigned encoding of it, at the same width. -/
+theorem bu_of_bs (N : Nat) (bs : List Nat) (n : Nat) (h : Bs N bs (n : Int)) : Bu N bs n := sorry
+
+/-- The decoder refuses exactly the inputs that begin with no encoding of a `uN(N)`. -/
+theorem decode_u_none (N : Nat) (bs : List Nat) :
+    decodeU N bs = none ↔ ∀ (code rest : List Nat) (n : Nat), bs = code ++ rest → ¬ Bu N code n := sorry
+
+/-- The signed decoder refuses exactly the inputs that begin with no encoding of an `sN(N)`. -/
+theorem decode_s_none (N : Nat) (bs : List Nat) :
+    decodeS N bs = none ↔ ∀ (code rest : List Nat) (i : Int), bs = code ++ rest → ¬ Bs N code i := sorry
+
+/-- What the decoder accepts, it reads in one byte at least and ceil(N/7) at most (`N ≥ 1`). -/
+theorem decode_u_consumes (N : Nat) (bs rest : List Nat) (n : Nat) (hN : 0 < N) (h : decodeU N bs = some (n, rest)) :
+    rest.length < bs.length ∧ bs.length ≤ rest.length + (N + 6) / 7 := sorry
+
+/-- What the signed decoder accepts, it reads in one byte at least and ceil(N/7) at most (`N ≥ 1`). -/
+theorem decode_s_consumes (N : Nat) (bs rest : List Nat) (i : Int) (hN : 0 < N) (h : decodeS N bs = some (i, rest)) :
+    rest.length < bs.length ∧ bs.length ≤ rest.length + (N + 6) / 7 := sorry
+
+/-- The encoder's length, exactly: `k` bytes are enough for `n` if and only if `n` has at most `7 * k` bits. -/
+theorem encode_u_length_iff (n k : Nat) (hk : 0 < k) : (encodeU n).length ≤ k ↔ n < 2 ^ (7 * k) := sorry
+
+/-- The signed encoder's length, exactly: `k` bytes are enough for `i` if and only if `i` is a signed integer of `7 * k`
+bits. -/
+theorem encode_s_length_iff (i : Int) (k : Nat) (hk : 0 < k) :
+    (encodeS i).length ≤ k ↔ -2 ^ (7 * k - 1) ≤ i ∧ i < 2 ^ (7 * k - 1) := sorry
+
+/-- The shortest unsigned encoding, known by its last byte: an encoding is the encoder's if and only if it has one byte
+or does not end with 0x00. -/
+theorem encode_u_minimal (N : Nat) (bs : List Nat) (n : Nat) (h : Bu N bs n) :
+    bs = encodeU n ↔ bs.length = 1 ∨ bs.getLast? ≠ some 0 := sorry
+
+/-- The shortest signed encoding, known by its last two bytes: it is the encoder's if and only if its last byte is not a
+sign the byte before it says already (0x00 after a sign bit 0, 0x7F after a sign bit 1). -/
+theorem encode_s_minimal (N : Nat) (init : List Nat) (b last : Nat) (i : Int) (h : Bs N (init ++ [b, last]) i) :
+    init ++ [b, last] = encodeS i ↔
+      ¬ (last = 0x00 ∧ b % 2 ^ 7 < 2 ^ 6) ∧ ¬ (last = 0x7F ∧ 2 ^ 6 ≤ b % 2 ^ 7) := sorry
+
+/-- The value a sequence gives as an `iN(N)` is the one it gives as an `sN(N)`, modulo 2^N. -/
+theorem bi_value_mod (N : Nat) (bs : List Nat) (i : Int) (n : Nat) (h₁ : Bs N bs i) (h₂ : Bi N bs n) :
+    (n : Int) = i % 2 ^ N := sorry
+
+/-- Every `uN(N)` value is `$inv_signed_` of an `sN(N)` value (`N ≥ 1`). -/
+theorem inv_signed_surjective (N n : Nat) (hN : 0 < N) (hn : n < 2 ^ N) :
+    ∃ i : Int, -2 ^ (N - 1) ≤ i ∧ i < 2 ^ (N - 1) ∧ invSigned N i = n := sorry
+
+/-- A `uN(N)` value has an encoding of every length from the encoder's to ceil(N/7) bytes. -/
+theorem bu_every_length (N n k : Nat) (hn : n < 2 ^ N) (h₁ : (encodeU n).length ≤ k) (h₂ : k ≤ (N + 6) / 7) :
+    ∃ bs, bs.length = k ∧ Bu N bs n := sorry
+
+/-- An `sN(N)` value has an encoding of every length from the signed encoder's to ceil(N/7) bytes. -/
+theorem bs_every_length (N : Nat) (i : Int) (k : Nat) (hi₁ : -2 ^ (N - 1) ≤ i) (hi₂ : i < 2 ^ (N - 1))
+    (h₁ : (encodeS i).length ≤ k) (h₂ : k ≤ (N + 6) / 7) : ∃ bs, bs.length = k ∧ Bs N bs i := sorry
+
 end Statements
