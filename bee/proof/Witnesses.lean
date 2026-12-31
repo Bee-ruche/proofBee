@@ -10,8 +10,8 @@ only worth proving if its hypotheses can hold together; otherwise anything would
 33 and 64 bits, negative values where the statement is about signed integers.
 
 Statements with no hypotheses need none: `bu8_examples`, `bu8_malformed`, `bs16_examples`, `bs8_malformed`,
-`bi16_example`, `decode_examples`, `decode_u_correct`, `decode_s_correct` (the last two are equivalences that hold for all
-values), and fourteen of the twenty warm-up lemmas (at the end of this file).
+`bi16_example`, `decode_examples`, `decode_u_correct`, `decode_s_correct`, `decode_u_none`, `decode_s_none` (the last
+four are equivalences that hold for all values), and fourteen of the twenty warm-up lemmas (at the end of this file).
 -/
 
 namespace Witnesses
@@ -193,5 +193,54 @@ theorem bi_length : ∃ (N : Nat) (bs : List Nat) (n : Nat), 0 < N ∧ Bi N bs n
   ⟨64, _, 2 ^ 64 - 123456, by decide, -123456, s64_minus_123456, by decide⟩
 
 theorem bi_complete : ∃ N n : Nat, 0 < N ∧ n < 2 ^ N := ⟨64, 2 ^ 64 - 123456, by decide, by decide⟩
+
+/-! What the bytes say, what the decoders refuse, and the lengths an encoding may have: fourteen of the sixteen have
+hypotheses (`decode_u_none` and `decode_s_none` are equivalences that hold for all inputs). -/
+
+/-- 0xE5 0x8E 0x26 encodes 624485 as an s32 too: the sign bit of its last byte is 0. -/
+theorem s32_624485 : Bs 32 [0xE5, 0x8E, 0x26] 624485 := by
+  have h := Bs.more (N := 32) (n := 0xE5) (i := 4878) (by decide) (by decide) (by decide)
+    (Bs.more (N := 25) (n := 0x8E) (i := 38) (by decide) (by decide) (by decide)
+      (Bs.pos (N := 18) (n := 0x26) (by decide) (by decide)))
+  simpa using h
+
+theorem bs_value_digits : ∃ (N : Nat) (init : List Nat) (last : Nat) (i : Int), Bs N (init ++ [last]) i :=
+  ⟨64, [0xC0, 0xBB], 0x78, -123456, s64_minus_123456⟩
+
+theorem bs_sign : ∃ (N : Nat) (init : List Nat) (last : Nat) (i : Int), Bs N (init ++ [last]) i :=
+  ⟨64, [0xC0, 0xBB], 0x78, -123456, s64_minus_123456⟩
+
+theorem bs_of_bu : ∃ (N : Nat) (init : List Nat) (last n : Nat), Bu N (init ++ [last]) n ∧ last < 2 ^ 6 :=
+  ⟨32, [0xE5, 0x8E], 0x26, 624485, u32_624485, by decide⟩
+
+theorem bu_of_bs : ∃ (N : Nat) (bs : List Nat) (n : Nat), Bs N bs (n : Int) := ⟨32, _, 624485, s32_624485⟩
+
+theorem decode_u_consumes : ∃ (N : Nat) (bs rest : List Nat) (n : Nat), 0 < N ∧ decodeU N bs = some (n, rest) :=
+  ⟨32, [0xE5, 0x8E, 0x26, 0x07], [0x07], 624485, by decide, by decide⟩
+
+theorem decode_s_consumes : ∃ (N : Nat) (bs rest : List Nat) (i : Int), 0 < N ∧ decodeS N bs = some (i, rest) :=
+  ⟨33, [0xC0, 0xBB, 0x78, 0x07], [0x07], -123456, by decide, by decide⟩
+
+theorem encode_u_length_iff : ∃ _n k : Nat, 0 < k := ⟨624485, 3, by decide⟩
+
+theorem encode_s_length_iff : ∃ (_i : Int) (k : Nat), 0 < k := ⟨-123456, 3, by decide⟩
+
+theorem encode_u_minimal : ∃ (N : Nat) (bs : List Nat) (n : Nat), Bu N bs n := ⟨32, _, _, u32_624485⟩
+
+theorem encode_s_minimal : ∃ (N : Nat) (init : List Nat) (b last : Nat) (i : Int), Bs N (init ++ [b, last]) i :=
+  ⟨64, [0xC0], 0xBB, 0x78, -123456, s64_minus_123456⟩
+
+theorem bi_value_mod : ∃ (N : Nat) (bs : List Nat) (i : Int) (n : Nat), Bs N bs i ∧ Bi N bs n :=
+  ⟨64, _, -123456, 2 ^ 64 - 123456, s64_minus_123456, -123456, s64_minus_123456, by decide⟩
+
+theorem inv_signed_surjective : ∃ N n : Nat, 0 < N ∧ n < 2 ^ N := ⟨64, 2 ^ 64 - 123456, by decide, by decide⟩
+
+/-- 624485 takes three bytes by the encoder, and has an encoding of four as a u32. -/
+theorem bu_every_length : ∃ N n k : Nat, n < 2 ^ N ∧ (encodeU n).length ≤ k ∧ k ≤ (N + 6) / 7 :=
+  ⟨32, 624485, 4, by decide, by decide, by decide⟩
+
+theorem bs_every_length : ∃ (N : Nat) (i : Int) (k : Nat),
+    -2 ^ (N - 1) ≤ i ∧ i < 2 ^ (N - 1) ∧ (encodeS i).length ≤ k ∧ k ≤ (N + 6) / 7 :=
+  ⟨33, -123456, 4, by decide, by decide, by decide, by decide⟩
 
 end Witnesses

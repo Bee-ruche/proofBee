@@ -154,3 +154,31 @@ specification does not state them in these words. How they were read before bein
 | `decode_s_append`, `decode_s_widen` | the signed decoder, on every input it accepts |
 | `decode_encode_u`, `decode_encode_s` | `rest` is any list, not of bytes alone; `N ≥ 1` for the signed one |
 | `bi_unique`, `bi_length`, `bi_complete` | `Bi` gives `$inv_signed_` only values of `sN(N)`; `N ≥ 1` for the last two: at `N = 0` the length bound is 0 |
+
+## What the bytes say, what the decoders refuse, and the lengths (31 December 2026)
+
+Sixteen statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are consequences of its grammars, or facts of the
+project's encoders and decoders. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and three of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at a1f7851), the second
+  kernel included. The proofs are kept out of the repository;
+- the hive's statements' gate (`gate/Gate.lean` at the same commit) says OK of all 87; `Witnesses.lean` holds values that
+  meet each one's hypotheses.
+
+| Statements | Points read |
+| --- | --- |
+| `bs_value_digits` | the sum of the digits is a natural number, cast before the subtraction: nothing truncates; at `N = 0` it speaks of the junk value -1 too, and holds (127 - 2^7) |
+| `bs_sign` | the sign bit is bit 2^6 of the last byte, which `bs_terminator` says is below 2^7 |
+| `bs_of_bu` | one bit wider, and no less: 0x01 is 1 as a u1, and no s1 |
+| `bu_of_bs` | at the same width, not one less: 0x83 0x00 is 3 as an s8, and no u7, whose encodings have one byte |
+| `decode_u_none`, `decode_s_none` | the empty input included: no encoding is empty |
+| `decode_u_consumes`, `decode_s_consumes` | `N ≥ 1`: at `N = 0` one byte is read while ceil(0/7) is 0 |
+| `encode_u_length_iff`, `encode_s_length_iff` | `0 < k`: an encoding has one byte at least, and `7 * k - 1` never truncates. One direction is `encode_u_length_le` or `encode_s_length_le`; the other is new |
+| `encode_u_minimal` | 0x00 alone is the encoder's for 0, hence the case of one byte |
+| `encode_s_minimal` | encodings of two bytes at least, by their last two; one of a single byte is always the encoder's |
+| `bi_value_mod` | `%` on `Int` is Euclidean, never negative; holds at `N = 0`, where both sides are 0 |
+| `inv_signed_surjective` | `N ≥ 1`; with `inv_signed_injective`, a bijection between `sN(N)` and `uN(N)` |
+| `bu_every_length`, `bs_every_length` | `k` from the encoder's length to ceil(N/7); at `N = 0` no `k` meets both bounds, and nothing is claimed |

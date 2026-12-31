@@ -14,9 +14,11 @@ judged by a proof assistant: a statement is done when Lean's kernel accepts a pr
 - Fifteen further facts of the encodings, the encoder and the decoders, in a section of
   `bee/proof/Statements.lean` (« Further facts »).
 - Sixteen more, in the section after it: the signed side, the round trips and the integers of `BiN`.
+- Sixteen more, in the last section: the value and the sign read on the bytes, what the decoders refuse and how much they
+  read, the exact length of the encoders' output, which encodings are theirs, and every length an encoding may have.
 - Twenty warm-up lemmas of elementary arithmetic (sums, divisibility, congruences), in the section « Warm-up » of
   `Statements.lean`: the welcome tasks, taken from `biaphotoparis/lemmesBee` (MIT), a trial project of the hive. They
-  need nothing of LEB128, and are counted apart from the fifty-one statements of LEB128 (`hive/charter.md`).
+  need nothing of LEB128, and are counted apart from the sixty-seven statements of LEB128 (`hive/charter.md`).
 - `Proofs/`: one file per statement, a stub until a proof the judge accepts replaces it.
 - `hive/`: the hive's settings, tasks and charter for this project (`hive/charter.md` quotes the specification's lines).
 
@@ -26,9 +28,10 @@ How tasks are dealt, judged and accepted is the hive's protocol:
 
 ## Where it stands (31 December 2026)
 
-Fifty-two of the seventy-one statements are proved: nineteen of the first twenty of LEB128, the fifteen further facts,
-and eighteen of the twenty warm-up lemmas. The nineteen other files of `Proofs/` are stubs, each holding `sorry`:
-`bs_value_range`, `dvd_add_nat`, `mod_mul_congr`, and the sixteen statements added on 31 December.
+Sixty-one of the eighty-seven statements are proved: the first twenty of LEB128, the fifteen further facts, the twenty
+warm-up lemmas, and six of the thirty-two statements added on 31 December (`bs_bytes`, `bs_terminator`, `bs_pad_sign`,
+`bs_narrow`, `encode_s_shortest`, `encode_s_length_le`). The twenty-six other files of `Proofs/` are stubs, each holding
+`sorry`.
 
 ## Taking part
 
