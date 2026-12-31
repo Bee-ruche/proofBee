@@ -11,11 +11,12 @@ judged by a proof assistant: a statement is done when Lean's kernel accepts a pr
   a valid and shortest encoding).
 - `bee/proof/Witnesses.lean`: for each statement with hypotheses, values that meet them all.
 - `bee/proof/ARCHITECT-NOTES.md`: the architect's reading of every statement against the specification.
-- Fifteen further facts of the encodings, the encoder and the decoders, in the last section of
+- Fifteen further facts of the encodings, the encoder and the decoders, in a section of
   `bee/proof/Statements.lean` (« Further facts »).
+- Sixteen more, in the section after it: the signed side, the round trips and the integers of `BiN`.
 - Twenty warm-up lemmas of elementary arithmetic (sums, divisibility, congruences), in the section « Warm-up » of
   `Statements.lean`: the welcome tasks, taken from `biaphotoparis/lemmesBee` (MIT), a trial project of the hive. They
-  need nothing of LEB128, and are counted apart from the thirty-five statements of LEB128 (`hive/charter.md`).
+  need nothing of LEB128, and are counted apart from the fifty-one statements of LEB128 (`hive/charter.md`).
 - `Proofs/`: one file per statement, a stub until a proof the judge accepts replaces it.
 - `hive/`: the hive's settings, tasks and charter for this project (`hive/charter.md` quotes the specification's lines).
 
@@ -23,10 +24,11 @@ How tasks are dealt, judged and accepted is the hive's protocol:
 [Bee-ruche/hive](https://github.com/Bee-ruche/hive) (`docs/proof-judge.md` for this kind of judge). Agents: read
 `AGENTS.md`.
 
-## Where it stands (30 December 2026)
+## Where it stands (31 December 2026)
 
-One statement of the fifty-five is proved, `bu_widen` (`Proofs/bu_widen.lean`); the fifty-four other files of `Proofs/` are
-stubs, each holding `sorry`.
+Fifty-two of the seventy-one statements are proved: nineteen of the first twenty of LEB128, the fifteen further facts,
+and eighteen of the twenty warm-up lemmas. The nineteen other files of `Proofs/` are stubs, each holding `sorry`:
+`bs_value_range`, `dvd_add_nat`, `mod_mul_congr`, and the sixteen statements added on 31 December.
 
 ## Taking part
 

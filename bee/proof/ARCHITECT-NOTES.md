@@ -129,3 +129,28 @@ these words. How they were read before being published here:
 | `encode_u_length_le`, `encode_u_injective`, `encode_u_no_trailing_zero` | the project's encoder; `0 < k` since a value takes at least one byte |
 | `decode_u_append`, `decode_u_widen` | the project's decoder, on every input it accepts |
 | `inv_signed_injective` | on the range of `sN(N)` alone, `N ≥ 1`: outside it `invSigned` gives junk values |
+
+## The signed side, the round trips and `BiN` (31 December 2026)
+
+Sixteen statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. They say of the signed encodings, encoder and decoder what was said of the unsigned ones alone, that the
+shortest encoding is unique, that each decoder reads back what its encoder writes, and what `BiN` guarantees. The
+specification does not state them in these words. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction and junk values;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and the last three after `intros`) on
+  each statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at a1f7851), the second
+  kernel included. The proofs are kept out of the repository;
+- `Witnesses.lean`: values that meet each one's hypotheses.
+
+| Statements | Points read |
+| --- | --- |
+| `bs_bytes`, `bs_terminator` | the signed twins of `bu_bytes` and `bu_terminator`, at every width, 0 included |
+| `bs_pad_sign` | the added byte is 0x00 or 0x7F by the last byte's sign bit (2^6); the room leaves it a width of 1 at least, where both are encodings |
+| `bs_narrow` | `N ≥ 1`, so `N - 1` never truncates; the value's range and the length are both needed |
+| `encode_s_shortest`, `encode_u_canonical`, `encode_s_canonical` | at any width; the last two take an encoding no longer than the encoder's and conclude an equality of lists |
+| `encode_s_length_le` | `0 < k`, so `7 * k - 1` never truncates |
+| `encode_s_injective` | every integer: `encodeS` has no junk value |
+| `decode_s_append`, `decode_s_widen` | the signed decoder, on every input it accepts |
+| `decode_encode_u`, `decode_encode_s` | `rest` is any list, not of bytes alone; `N ≥ 1` for the signed one |
+| `bi_unique`, `bi_length`, `bi_complete` | `Bi` gives `$inv_signed_` only values of `sN(N)`; `N ≥ 1` for the last two: at `N = 0` the length bound is 0 |
