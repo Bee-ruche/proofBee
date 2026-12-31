@@ -1,4 +1,5 @@
 import Statements
 
--- Not proved yet: the judge refuses this stub, so the tip fails the task until a proof replaces it.
-theorem _root_.Statements.mod_mul_congr.solution : type_of% @Statements.mod_mul_congr := sorry
+theorem _root_.Statements.mod_mul_congr.solution : type_of% @Statements.mod_mul_congr := by
+  intro a b c n h
+  rw [Nat.mul_mod a c n, Nat.mul_mod b c n, h]
