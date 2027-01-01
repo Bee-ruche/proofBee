@@ -32,9 +32,9 @@ How tasks are dealt, judged and accepted is the hive's protocol:
 
 ## Where it stands (1 January 2027)
 
-Eighty-eight of the hundred and seventeen statements are proved: the first twenty of LEB128, the fifteen further facts,
-the twenty warm-up lemmas, the thirty-two statements added on 31 December, and one of the fourteen added after them, on
-1 January. The twenty-nine other files of `Proofs/` are stubs, each holding `sorry`: thirteen of those fourteen, and
+Eighty-nine of the hundred and seventeen statements are proved: the first twenty of LEB128, the fifteen further facts,
+the twenty warm-up lemmas, the thirty-two statements added on 31 December, and two of the fourteen added after them, on
+1 January. The twenty-eight other files of `Proofs/` are stubs, each holding `sorry`: twelve of those fourteen, and
 the sixteen statements of the last section, added on 1 January too.
 
 ## Taking part
