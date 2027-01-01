@@ -210,3 +210,29 @@ published here:
 | `bu_bs_mod` | the two widths are independent; `%` on `Int` is Euclidean, never negative |
 | `bi_widen_mod` | one sequence at two widths gives two values where the signed one is negative; holds at `N = 0` |
 | `encode_u_stream`, `encode_s_stream` | `flatMap` writes the encodings one after another; the empty list included |
+
+## Encodings taken apart, every encoding of a value, and the encoders' bytes one by one (1 January 2027)
+
+Sixteen statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are consequences of its grammars, or facts of the
+project's encoders and decoders. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and three of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at a1f7851), the second
+  kernel included. The proofs are kept out of the repository;
+- the hive's statements' gate (`gate/Gate.lean` at the same commit) says OK of all 117; `Witnesses.lean` holds values
+  that meet the hypotheses of each one that has some.
+
+| Statements | Points read |
+| --- | --- |
+| `bu_split`, `bs_split` | `7 * init.length < N`, so that `N - 7 * init.length` never truncates and the last byte of `init` may be followed by another; with `bs` empty both sides are false; `%` on `Int` is never negative |
+| `bu_same_length`, `bs_same_length` | the two widths are independent; with `encode_u_canonical` and `encode_s_canonical`, which speak of the shortest length alone |
+| `bi_same_length` | `N ≥ 1`: at `N = 0`, 0x00 and 0x7F both give 0; one width, since `$inv_signed_` depends on it |
+| `encode_u_digit`, `encode_s_digit` | `[k]?` with `k` below the length, so a byte is there; `/` on `Int` is the floor's division by a positive divisor: the two's complement |
+| `encode_u_length_log2` | `Nat.log2 0` is 0 by Lean's definition, and 0 takes one byte |
+| `encode_s_length_log2` | `toNat` of a number that is never negative; 63 and -64 take one byte, 64 and -65 two |
+| `bu_padded`, `bs_padded` | the encodings longer than the encoder's, all of them; the converse, that each is an encoding while the width has room, is `bu_pad_zero` and `bs_pad_sign` repeated |
+| `decode_u_value_lt`, `decode_s_value_range` | every input the decoder accepts, `N = 0` included |
+| `decode_u_reencode`, `decode_s_reencode` | every input the decoder accepts, `N = 0` included; `rest` is any list |
+| `decode_u_of_s` | at the same width, as `bu_of_bs`; the converse is false: 0x40 is 64 unsigned and -64 signed |

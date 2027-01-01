@@ -12,7 +12,7 @@ only worth proving if its hypotheses can hold together; otherwise anything would
 Statements with no hypotheses need none: `bu8_examples`, `bu8_malformed`, `bs16_examples`, `bs8_malformed`,
 `bi16_example`, `decode_examples`, `decode_u_correct`, `decode_s_correct`, `decode_u_none`, `decode_s_none`,
 `bu_iff_bytes`, `bs_iff_bytes` (the last six are equivalences that hold for all values), `encode_s_length_double`,
-`encode_s_complement` (equalities that hold for all values), and fourteen of the twenty warm-up lemmas (at the end of
+`encode_s_complement`, `encode_u_length_log2`, `encode_s_length_log2` (equalities that hold for all values), and fourteen of the twenty warm-up lemmas (at the end of
 this file).
 -/
 
@@ -279,5 +279,54 @@ theorem encode_u_stream : ∃ xs ys : List Nat, xs.flatMap encodeU = ys.flatMap 
 
 theorem encode_s_stream : ∃ xs ys : List Int, xs.flatMap encodeS = ys.flatMap encodeS :=
   ⟨[-123456, 0, -2], [-123456, 0, -2], rfl⟩
+
+/-! Encodings taken apart, every encoding of a value, and the encoders' bytes one by one: fourteen of the sixteen have
+hypotheses (`encode_u_length_log2` and `encode_s_length_log2` are equalities that hold for all values). -/
+
+/-- The first two bytes of 0xE5 0x8E 0x26, at the width of a u32. -/
+theorem bu_split : ∃ (N : Nat) (init _bs : List Nat) (_n : Nat),
+    (∀ b ∈ init, 2 ^ 7 ≤ b ∧ b < 2 ^ 8) ∧ 7 * init.length < N :=
+  ⟨32, [0xE5, 0x8E], [0x26], 624485, by decide, by decide⟩
+
+/-- The first two bytes of 0xC0 0xBB 0x78, at the width of an s64. -/
+theorem bs_split : ∃ (N : Nat) (init _bs : List Nat) (_i : Int),
+    (∀ b ∈ init, 2 ^ 7 ≤ b ∧ b < 2 ^ 8) ∧ 7 * init.length < N :=
+  ⟨64, [0xC0, 0xBB], [0x78], -123456, by decide, by decide⟩
+
+theorem bu_same_length : ∃ (N M : Nat) (bs cs : List Nat) (n : Nat), Bu N bs n ∧ Bu M cs n ∧ bs.length = cs.length :=
+  ⟨32, 32, _, _, 624485, u32_624485, u32_624485, rfl⟩
+
+theorem bs_same_length : ∃ (N M : Nat) (bs cs : List Nat) (i : Int), Bs N bs i ∧ Bs M cs i ∧ bs.length = cs.length :=
+  ⟨33, 64, _, _, -123456, s33_minus_123456, s64_minus_123456, rfl⟩
+
+theorem bi_same_length : ∃ (N : Nat) (bs cs : List Nat) (n : Nat),
+    0 < N ∧ Bi N bs n ∧ Bi N cs n ∧ bs.length = cs.length :=
+  ⟨64, _, _, 2 ^ 64 - 123456, by decide, ⟨-123456, s64_minus_123456, by decide⟩,
+    ⟨-123456, s64_minus_123456, by decide⟩, rfl⟩
+
+theorem encode_u_digit : ∃ n k : Nat, k < (encodeU n).length := ⟨624485, 1, by decide⟩
+
+theorem encode_s_digit : ∃ (i : Int) (k : Nat), k < (encodeS i).length := ⟨-123456, 1, by decide⟩
+
+theorem bu_padded : ∃ (N : Nat) (bs : List Nat) (n : Nat), Bu N bs n := ⟨32, _, _, u32_624485⟩
+
+theorem bs_padded : ∃ (N : Nat) (bs : List Nat) (i : Int), Bs N bs i := ⟨64, _, _, s64_minus_123456⟩
+
+theorem decode_u_value_lt : ∃ (N : Nat) (bs rest : List Nat) (n : Nat), decodeU N bs = some (n, rest) :=
+  ⟨32, [0xE5, 0x8E, 0x26, 0x01], [0x01], 624485, by decide⟩
+
+theorem decode_s_value_range : ∃ (N : Nat) (bs rest : List Nat) (i : Int), decodeS N bs = some (i, rest) :=
+  ⟨33, [0xC0, 0xBB, 0x78, 0x01], [0x01], -123456, by decide⟩
+
+/-- The note's 0x83 0x00, longer than the encoder's 0x03. -/
+theorem decode_u_reencode : ∃ (N : Nat) (bs rest : List Nat) (n : Nat), decodeU N bs = some (n, rest) :=
+  ⟨8, [0x83, 0x00, 0x01], [0x01], 3, by decide⟩
+
+/-- The note's 0xFE 0xFF 0x7F, longer than the signed encoder's 0x7E. -/
+theorem decode_s_reencode : ∃ (N : Nat) (bs rest : List Nat) (i : Int), decodeS N bs = some (i, rest) :=
+  ⟨16, [0xFE, 0xFF, 0x7F, 0x01], [0x01], -2, by decide⟩
+
+theorem decode_u_of_s : ∃ (N : Nat) (bs rest : List Nat) (n : Nat), decodeS N bs = some ((n : Int), rest) :=
+  ⟨16, [0x83, 0x00, 0x01], [0x01], 3, by decide⟩
 
 end Witnesses
