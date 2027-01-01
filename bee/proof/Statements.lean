@@ -658,4 +658,48 @@ theorem encode_u_length_mul (a b : Nat) : (encodeU (a * b)).length ≤ (encodeU 
 encoder needs one more bit, for the sign. -/
 theorem encode_s_eq_encode_u (n : Nat) : encodeS (n : Int) = encodeU n ↔ Nat.log2 n % 7 ≠ 6 := sorry
 
+/-! ## Suffixes and prefixes of the encoders' output, sequences of encodings, and lengths under addition and negation
+
+What is left of an encoding when its first bytes are dropped, and what those first bytes say; sequences of encodings cut
+in one way only, whatever wrote them; the lengths of a sum, of an opposite and of larger values; and the encoders on
+powers of two. -/
+
+/-- The encoder's output without its first `k` bytes is its output on the value without its low `7 * k` bits. -/
+theorem encode_u_drop (n k : Nat) (h : k < (encodeU n).length) :
+    (encodeU n).drop k = encodeU (n / 2 ^ (7 * k)) := sorry
+
+/-- The same of the signed encoder, the division being the floor's. -/
+theorem encode_s_drop (i : Int) (k : Nat) (h : k < (encodeS i).length) :
+    (encodeS i).drop k = encodeS (i / 2 ^ (7 * k)) := sorry
+
+/-- The first `k` bytes of two encodings that go on after them are the same exactly when the values agree modulo
+2^(7k). -/
+theorem encode_u_take (a b k : Nat) (ha : k < (encodeU a).length) (hb : k < (encodeU b).length) :
+    (encodeU a).take k = (encodeU b).take k ↔ a % 2 ^ (7 * k) = b % 2 ^ (7 * k) := sorry
+
+/-- Unsigned encodings written one after another, of any widths and not the encoder's alone, are cut in one way only. -/
+theorem bu_stream (xs ys : List (List Nat)) (hx : ∀ bs ∈ xs, ∃ N n, Bu N bs n) (hy : ∀ bs ∈ ys, ∃ N n, Bu N bs n)
+    (h : xs.flatten = ys.flatten) : xs = ys := sorry
+
+/-- The same of signed encodings. -/
+theorem bs_stream (xs ys : List (List Nat)) (hx : ∀ bs ∈ xs, ∃ N i, Bs N bs i) (hy : ∀ bs ∈ ys, ∃ N i, Bs N bs i)
+    (h : xs.flatten = ys.flatten) : xs = ys := sorry
+
+/-- A sum takes at most one byte more than the longer of its two terms. -/
+theorem encode_u_length_add (a b : Nat) :
+    (encodeU (a + b)).length ≤ max (encodeU a).length (encodeU b).length + 1 := sorry
+
+/-- Among the signed values that are not negative, a larger one never takes fewer bytes. -/
+theorem encode_s_length_mono (i j : Int) (h₁ : 0 ≤ i) (h₂ : i ≤ j) : (encodeS i).length ≤ (encodeS j).length := sorry
+
+/-- The opposite of a value takes at most one byte more than the value. -/
+theorem encode_s_length_neg (i : Int) : (encodeS (-i)).length ≤ (encodeS i).length + 1 := sorry
+
+/-- The encoder on a power of two: bytes 0x80, then the one bit at its place in the last byte. -/
+theorem encode_u_pow_two (k : Nat) : encodeU (2 ^ k) = List.replicate (k / 7) 0x80 ++ [2 ^ (k % 7)] := sorry
+
+/-- The signed encoder on the opposite of a power of two: bytes 0x80, then a last byte whose high bits are all set. -/
+theorem encode_s_neg_pow_two (k : Nat) :
+    encodeS (-2 ^ k) = List.replicate (k / 7) 0x80 ++ [2 ^ 7 - 2 ^ (k % 7)] := sorry
+
 end Statements
