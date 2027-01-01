@@ -10,8 +10,10 @@ only worth proving if its hypotheses can hold together; otherwise anything would
 33 and 64 bits, negative values where the statement is about signed integers.
 
 Statements with no hypotheses need none: `bu8_examples`, `bu8_malformed`, `bs16_examples`, `bs8_malformed`,
-`bi16_example`, `decode_examples`, `decode_u_correct`, `decode_s_correct`, `decode_u_none`, `decode_s_none` (the last
-four are equivalences that hold for all values), and fourteen of the twenty warm-up lemmas (at the end of this file).
+`bi16_example`, `decode_examples`, `decode_u_correct`, `decode_s_correct`, `decode_u_none`, `decode_s_none`,
+`bu_iff_bytes`, `bs_iff_bytes` (the last six are equivalences that hold for all values), `encode_s_length_double`,
+`encode_s_complement` (equalities that hold for all values), and fourteen of the twenty warm-up lemmas (at the end of
+this file).
 -/
 
 namespace Witnesses
@@ -242,5 +244,40 @@ theorem bu_every_length : ∃ N n k : Nat, n < 2 ^ N ∧ (encodeU n).length ≤ 
 theorem bs_every_length : ∃ (N : Nat) (i : Int) (k : Nat),
     -2 ^ (N - 1) ≤ i ∧ i < 2 ^ (N - 1) ∧ (encodeS i).length ≤ k ∧ k ≤ (N + 6) / 7 :=
   ⟨33, -123456, 4, by decide, by decide, by decide, by decide⟩
+
+/-! The grammars read on the bytes, the encoders one step at a time, and streams: ten of the fourteen have hypotheses
+(`bu_iff_bytes` and `bs_iff_bytes` are equivalences that hold for all sequences, `encode_s_length_double` and
+`encode_s_complement` equalities that hold for all values). -/
+
+/-- The note's 0x83 0x00, 3 as a u8. -/
+theorem bu_strip_zero : ∃ (N : Nat) (init : List Nat) (b n : Nat), Bu N (init ++ [b, 0x00]) n :=
+  ⟨8, [], 0x83, 3, Bu.more (m := 0) (by decide) (by decide) (by decide) (Bu.last (by decide) (by decide))⟩
+
+/-- The note's 0xFE 0x7F, -2 as an s16. -/
+theorem bs_strip_sign : ∃ (N : Nat) (init : List Nat) (b last : Nat) (i : Int), Bs N (init ++ [b, last]) i ∧
+    ((last = 0x00 ∧ b % 2 ^ 7 < 2 ^ 6) ∨ (last = 0x7F ∧ 2 ^ 6 ≤ b % 2 ^ 7)) :=
+  ⟨16, [], 0xFE, 0x7F, -2, Bs.more (i := -1) (by decide) (by decide) (by decide)
+    (Bs.neg (n := 0x7F) (by decide) (by decide) (by decide)), by decide⟩
+
+theorem encode_u_cons : ∃ n : Nat, 2 ^ 7 ≤ n := ⟨624485, by decide⟩
+
+theorem encode_s_cons : ∃ i : Int, i < -2 ^ 6 ∨ 2 ^ 6 ≤ i := ⟨-123456, by decide⟩
+
+theorem encode_u_length_mono : ∃ a b : Nat, a ≤ b := ⟨624485, 2 ^ 32 - 1, by decide⟩
+
+theorem bs_complement : ∃ (N : Nat) (bs : List Nat) (i : Int), Bs N bs i := ⟨64, _, -123456, s64_minus_123456⟩
+
+theorem bu_bs_mod : ∃ (N M : Nat) (bs : List Nat) (n : Nat) (i : Int), Bu N bs n ∧ Bs M bs i :=
+  ⟨8, 7, [0x7E], 126, -2, Bu.last (by decide) (by decide), Bs.neg (n := 0x7E) (by decide) (by decide) (by decide)⟩
+
+theorem bi_widen_mod : ∃ (N M : Nat) (bs : List Nat) (n m : Nat), Bi N bs n ∧ Bi M bs m ∧ N ≤ M :=
+  ⟨33, 64, _, 2 ^ 33 - 123456, 2 ^ 64 - 123456, ⟨-123456, s33_minus_123456, by decide⟩,
+    ⟨-123456, s64_minus_123456, by decide⟩, by decide⟩
+
+theorem encode_u_stream : ∃ xs ys : List Nat, xs.flatMap encodeU = ys.flatMap encodeU :=
+  ⟨[624485, 0, 3], [624485, 0, 3], rfl⟩
+
+theorem encode_s_stream : ∃ xs ys : List Int, xs.flatMap encodeS = ys.flatMap encodeS :=
+  ⟨[-123456, 0, -2], [-123456, 0, -2], rfl⟩
 
 end Witnesses
