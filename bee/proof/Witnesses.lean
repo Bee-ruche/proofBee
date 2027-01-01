@@ -329,4 +329,18 @@ theorem decode_s_reencode : ∃ (N : Nat) (bs rest : List Nat) (i : Int), decode
 theorem decode_u_of_s : ∃ (N : Nat) (bs rest : List Nat) (n : Nat), decodeS N bs = some ((n : Int), rest) :=
   ⟨16, [0x83, 0x00, 0x01], [0x01], 3, by decide⟩
 
+/-! Which integers have encodings, and the encodings of particular values: four of the nine have hypotheses (the five
+others hold for all values). -/
+
+/-- The note's 0x83 0x00, read as a u8 and as an s16, with a byte after it. -/
+theorem decode_same_rest : ∃ (N M : Nat) (bs r s : List Nat) (n : Nat) (i : Int),
+    decodeU N bs = some (n, r) ∧ decodeS M bs = some (i, s) :=
+  ⟨8, 16, [0x83, 0x00, 0x01], [0x01], [0x01], 3, 3, by decide, by decide⟩
+
+theorem bu_bs_same_bytes : ∃ (k : Nat) (_bs : List Nat), 0 < k := ⟨5, [0xE5, 0x8E, 0x26], by decide⟩
+
+theorem encode_u_shift : ∃ n _k : Nat, 0 < n := ⟨624485, 2, by decide⟩
+
+theorem encode_s_shift : ∃ (i : Int) (_k : Nat), i ≠ 0 := ⟨-123456, 2, by decide⟩
+
 end Witnesses

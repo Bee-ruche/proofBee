@@ -618,4 +618,44 @@ the same rest. -/
 theorem decode_u_of_s (N : Nat) (bs rest : List Nat) (n : Nat) (h : decodeS N bs = some ((n : Int), rest)) :
     decodeU N bs = some (n, rest) := sorry
 
+/-! ## Which integers have encodings, and the encodings of particular values
+
+The grammars generate every integer of their types and no other; where the unsigned and the signed readings of one
+sequence agree; and the encoders on powers of 2^7, on the largest values of each length, on products and on the values
+both write alike. -/
+
+/-- `uN(N) = 0 | ... | 2^N-1`: the integers that have an unsigned encoding of width `N` are those of `uN(N)`. -/
+theorem bu_values_iff (N n : Nat) : (∃ bs, Bu N bs n) ↔ n < 2 ^ N := sorry
+
+/-- `sN(N) = -2^(N-1) | ... | +2^(N-1)-1`: the integers that have a signed encoding of width `N` are those of `sN(N)`. -/
+theorem bs_values_iff (N : Nat) (i : Int) :
+    (∃ bs, Bs N bs i) ↔ -2 ^ (N - 1) ≤ i ∧ i < 2 ^ (N - 1) := sorry
+
+/-- Where both decoders accept a sequence, at any two widths, they stop at the same byte. -/
+theorem decode_same_rest (N M : Nat) (bs r s : List Nat) (n : Nat) (i : Int) (h₁ : decodeU N bs = some (n, r))
+    (h₂ : decodeS M bs = some (i, s)) : r = s := sorry
+
+/-- At a width that fills its bytes, a multiple of 7, no bit of the last byte is unused: the two grammars generate the
+same sequences. -/
+theorem bu_bs_same_bytes (k : Nat) (bs : List Nat) (hk : 0 < k) :
+    (∃ n, Bu (7 * k) bs n) ↔ ∃ i, Bs (7 * k) bs i := sorry
+
+/-- The encoder on a multiple of a power of 2^7: bytes 0x80 in front. -/
+theorem encode_u_shift (n k : Nat) (h : 0 < n) :
+    encodeU (2 ^ (7 * k) * n) = List.replicate k 0x80 ++ encodeU n := sorry
+
+/-- The signed encoder on a multiple of a power of 2^7: the same bytes in front, the value negative or not. -/
+theorem encode_s_shift (i : Int) (k : Nat) (h : i ≠ 0) :
+    encodeS (2 ^ (7 * k) * i) = List.replicate k 0x80 ++ encodeS i := sorry
+
+/-- The largest value of `k + 1` bytes: every bit of them is set but the last byte's continuation bit. -/
+theorem encode_u_ones (k : Nat) : encodeU (2 ^ (7 * (k + 1)) - 1) = List.replicate k 0xFF ++ [0x7F] := sorry
+
+/-- A product takes no more bytes than its two factors together. -/
+theorem encode_u_length_mul (a b : Nat) : (encodeU (a * b)).length ≤ (encodeU a).length + (encodeU b).length := sorry
+
+/-- The two encoders write a natural number alike, but where its highest bit is the seventh of a byte: there the signed
+encoder needs one more bit, for the sign. -/
+theorem encode_s_eq_encode_u (n : Nat) : encodeS (n : Int) = encodeU n ↔ Nat.log2 n % 7 ≠ 6 := sorry
+
 end Statements
