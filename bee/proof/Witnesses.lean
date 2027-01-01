@@ -383,4 +383,26 @@ theorem bs_stream : ∃ xs ys : List (List Nat), (∀ bs ∈ xs, ∃ N i, Bs N b
 
 theorem encode_s_length_mono : ∃ i j : Int, 0 ≤ i ∧ i ≤ j := ⟨63, 64, by decide, by decide⟩
 
+/-! The longest encodings, values put together from their bits, and encodings cut short: six of the ten have hypotheses
+(the four others hold for all values). -/
+
+theorem encode_u_length_max : ∃ N : Nat, 0 < N := ⟨32, by decide⟩
+
+theorem encode_s_length_max : ∃ N : Nat, 0 < N := ⟨33, by decide⟩
+
+theorem encode_u_concat : ∃ a b k : Nat, a < 2 ^ (7 * k) ∧ 0 < b := ⟨300, 5, 2, by decide, by decide⟩
+
+theorem encode_s_concat : ∃ (a k : Nat) (i : Int), a < 2 ^ (7 * k) ∧ (i < -1 ∨ 0 < i) :=
+  ⟨300, 2, -2, by decide, .inl (by decide)⟩
+
+/-- The note's 0x83 0x00, without its last byte. -/
+theorem decode_u_truncated : ∃ (N _M : Nat) (bs : List Nat) (n k : Nat), Bu N bs n ∧ k < bs.length :=
+  ⟨8, 64, [0x83, 0x00], _, 1, .more (by decide) (by decide) (by decide) (.last (n := 0) (by decide) (by decide)),
+    by decide⟩
+
+/-- The note's 0xFE 0x7F, without its last byte. -/
+theorem decode_s_truncated : ∃ (N _M : Nat) (bs : List Nat) (i : Int) (k : Nat), Bs N bs i ∧ k < bs.length :=
+  ⟨16, 64, [0xFE, 0x7F], _, 1,
+    .more (by decide) (by decide) (by decide) (.neg (n := 0x7F) (by decide) (by decide) (by decide)), by decide⟩
+
 end Witnesses
