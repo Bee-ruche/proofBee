@@ -282,3 +282,27 @@ project's encoders. How they were read before being published here:
 | `encode_s_length_neg` | a bound that is reached: -64 takes one byte and 64 two |
 | `encode_u_pow_two` | `k = 0` is 1, 0x01 |
 | `encode_s_neg_pow_two` | `-2 ^ k` is the opposite of `2 ^ k`; the last byte's subtraction never truncates, as `k % 7` is below 7; `k = 0` is -1, 0x7F |
+
+## The longest encodings, bits put together, and encodings cut short (1 January 2027)
+
+Ten statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are consequences of its grammars, or facts of the
+project's encoders and decoders. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- the eight of the encoders evaluated on small values, each true there;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and four of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 7f368c1), the second
+  kernel included. The proofs are kept out of the repository;
+- `Witnesses.lean` holds values that meet the hypotheses of each one that has some.
+
+| Statements | Points read |
+| --- | --- |
+| `encode_u_length_max`, `encode_s_length_max` | the bound of `bu_length` and `bs_length` is reached at every `N ≥ 1`; `2 ^ N - 1` never truncates; at `N = 0` the value 0 takes one byte and the bound is 0 |
+| `encode_s_length_add` | a bound that is reached: 63 + 1 takes two bytes |
+| `encode_s_length_mul` | an upper bound, not an equality: 2 times 3 takes one byte |
+| `encode_s_pow_two` | `k % 7 = 6` is where the bit falls on the sign bit: 64 is 0xC0 0x00; `k = 0` is 1, 0x01 |
+| `encode_s_ones` | `k = 0` is 63, 0x3F |
+| `encode_u_concat` | `b = 0` is left out: it would leave its own byte after the `k`; `a` may have fewer than `7 * k` bits, its high bytes are then 0x80; `k = 0` included |
+| `encode_s_concat` | the low bits are a natural number, the sign is `i`'s alone; -1 is left out as well as 0: 64 - 128 is -64, one byte |
+| `decode_u_truncated`, `decode_s_truncated` | the decoder's width `M` is free of the encoding's `N`; `k = 0` is the empty input |

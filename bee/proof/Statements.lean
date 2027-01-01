@@ -702,4 +702,49 @@ theorem encode_u_pow_two (k : Nat) : encodeU (2 ^ k) = List.replicate (k / 7) 0x
 theorem encode_s_neg_pow_two (k : Nat) :
     encodeS (-2 ^ k) = List.replicate (k / 7) 0x80 ++ [2 ^ 7 - 2 ^ (k % 7)] := sorry
 
+/-! ## The longest encodings, values put together from their bits, and encodings cut short
+
+The bound of ceil(N/7) bytes reached at every width; the signed encoder on sums, products, powers of two and the largest
+value of each length; low bits put before a value; and what the decoders do of an encoding whose end is missing. -/
+
+/-- The specification's bound is reached: the largest `uN(N)` value takes ceil(N/7) bytes, and no fewer (`N ≥ 1`). -/
+theorem encode_u_length_max (N : Nat) (hN : 0 < N) : (encodeU (2 ^ N - 1)).length = (N + 6) / 7 := sorry
+
+/-- The bound is reached by the signed values too: the smallest `sN(N)` value takes ceil(N/7) bytes (`N ≥ 1`). -/
+theorem encode_s_length_max (N : Nat) (hN : 0 < N) : (encodeS (-2 ^ (N - 1))).length = (N + 6) / 7 := sorry
+
+/-- A sum of two signed values takes at most one byte more than the longer of its two terms. -/
+theorem encode_s_length_add (i j : Int) :
+    (encodeS (i + j)).length ≤ max (encodeS i).length (encodeS j).length + 1 := sorry
+
+/-- A product of two signed values takes no more bytes than its two factors together. -/
+theorem encode_s_length_mul (i j : Int) : (encodeS (i * j)).length ≤ (encodeS i).length + (encodeS j).length := sorry
+
+/-- The signed encoder on a power of two: as the unsigned one, but where the one bit falls on the sign bit of the last
+byte; a byte 0x00 then follows it. -/
+theorem encode_s_pow_two (k : Nat) :
+    encodeS (2 ^ k) = List.replicate (k / 7) 0x80 ++ (if k % 7 = 6 then [0xC0, 0x00] else [2 ^ (k % 7)]) := sorry
+
+/-- The largest signed value of `k + 1` bytes: every bit of them is set but the last byte's sign and continuation bits. -/
+theorem encode_s_ones (k : Nat) : encodeS (2 ^ (7 * k + 6) - 1) = List.replicate k 0xFF ++ [0x3F] := sorry
+
+/-- Bits put together: `7 * k` low bits before a value that is not 0 are `k` continuation bytes before its encoding. -/
+theorem encode_u_concat (a b k : Nat) (ha : a < 2 ^ (7 * k)) (hb : 0 < b) :
+    encodeU (a + 2 ^ (7 * k) * b) = (List.range k).map (fun j => a / 2 ^ (7 * j) % 2 ^ 7 + 2 ^ 7) ++ encodeU b := sorry
+
+/-- The same of the signed encoder, for a value that is neither 0 nor -1: before those two, the low bits may say the sign
+already. -/
+theorem encode_s_concat (a k : Nat) (i : Int) (ha : a < 2 ^ (7 * k)) (hi : i < -1 ∨ 0 < i) :
+    encodeS ((a : Int) + 2 ^ (7 * k) * i) =
+      (List.range k).map (fun j => a / 2 ^ (7 * j) % 2 ^ 7 + 2 ^ 7) ++ encodeS i := sorry
+
+/-- An encoding cut short is refused: the decoder reads no value, at any width, from an unsigned encoding whose last
+bytes are missing. -/
+theorem decode_u_truncated (N M : Nat) (bs : List Nat) (n k : Nat) (h : Bu N bs n) (hk : k < bs.length) :
+    decodeU M (bs.take k) = none := sorry
+
+/-- The signed decoder refuses a signed encoding cut short too. -/
+theorem decode_s_truncated (N M : Nat) (bs : List Nat) (i : Int) (k : Nat) (h : Bs N bs i) (hk : k < bs.length) :
+    decodeS M (bs.take k) = none := sorry
+
 end Statements
