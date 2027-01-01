@@ -34,11 +34,10 @@ How tasks are dealt, judged and accepted is the hive's protocol:
 
 ## Where it stands (1 January 2027)
 
-A hundred and four of the hundred and twenty-six statements are proved: the first twenty of LEB128, the fifteen further
-facts, the twenty warm-up lemmas, the thirty-two statements added on 31 December, thirteen of the fourteen added after
-them, on 1 January, and four of the sixteen added next, on 1 January too. The twenty-two other files of `Proofs/` are
-stubs, each holding `sorry`: one of those fourteen, twelve of those sixteen, and the nine statements of the last section,
-added on 1 January as well.
+A hundred and fourteen of the hundred and twenty-six statements are proved: the first twenty of LEB128, the fifteen
+further facts, the twenty warm-up lemmas, the thirty-two statements added on 31 December, the fourteen added after them,
+on 1 January, and thirteen of the sixteen added next, on 1 January too. The twelve other files of `Proofs/` are stubs,
+each holding `sorry`: three of those sixteen, and the nine statements of the last section, added on 1 January as well.
 
 ## Taking part
 
