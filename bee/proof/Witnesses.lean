@@ -358,12 +358,13 @@ theorem bu_stream : ∃ xs ys : List (List Nat), (∀ bs ∈ xs, ∃ N n, Bu N b
     xs.flatten = ys.flatten := by
   have h : ∀ bs ∈ [[0x03], [0x83, 0x00]], ∃ N n, Bu N bs n := by
     intro bs hb
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
-    rcases hb with e | e
-    · rw [e]
-      exact ⟨8, 3, .last (by decide) (by decide)⟩
-    · rw [e]
-      exact ⟨8, _, .more (by decide) (by decide) (by decide) (.last (n := 0) (by decide) (by decide))⟩
+    cases hb with
+    | head => exact ⟨8, 3, .last (by decide) (by decide)⟩
+    | tail _ hb =>
+      cases hb with
+      | head =>
+        exact ⟨8, _, .more (by decide) (by decide) (by decide) (.last (n := 0) (by decide) (by decide))⟩
+      | tail _ hb => cases hb
   exact ⟨_, _, h, h, rfl⟩
 
 /-- The note's 0x7E and 0xFE 0x7F, two encodings of -2 as an s16, one after the other. -/
@@ -371,12 +372,13 @@ theorem bs_stream : ∃ xs ys : List (List Nat), (∀ bs ∈ xs, ∃ N i, Bs N b
     xs.flatten = ys.flatten := by
   have h : ∀ bs ∈ [[0x7E], [0xFE, 0x7F]], ∃ N i, Bs N bs i := by
     intro bs hb
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
-    rcases hb with e | e
-    · rw [e]
-      exact ⟨16, _, .neg (by decide) (by decide) (by decide)⟩
-    · rw [e]
-      exact ⟨16, _, .more (by decide) (by decide) (by decide) (.neg (n := 0x7F) (by decide) (by decide) (by decide))⟩
+    cases hb with
+    | head => exact ⟨16, _, .neg (by decide) (by decide) (by decide)⟩
+    | tail _ hb =>
+      cases hb with
+      | head =>
+        exact ⟨16, _, .more (by decide) (by decide) (by decide) (.neg (n := 0x7F) (by decide) (by decide) (by decide))⟩
+      | tail _ hb => cases hb
   exact ⟨_, _, h, h, rfl⟩
 
 theorem encode_s_length_mono : ∃ i j : Int, 0 ≤ i ∧ i ≤ j := ⟨63, 64, by decide, by decide⟩
