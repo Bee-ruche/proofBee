@@ -236,3 +236,26 @@ project's encoders and decoders. How they were read before being published here:
 | `decode_u_value_lt`, `decode_s_value_range` | every input the decoder accepts, `N = 0` included |
 | `decode_u_reencode`, `decode_s_reencode` | every input the decoder accepts, `N = 0` included; `rest` is any list |
 | `decode_u_of_s` | at the same width, as `bu_of_bs`; the converse is false: 0x40 is 64 unsigned and -64 signed |
+
+## Which integers have encodings, and the encodings of particular values (1 January 2027)
+
+Nine statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are consequences of its grammars, or facts of the
+project's encoders and decoders. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and three of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 7f368c1), the second
+  kernel included. The proofs are kept out of the repository;
+- `Witnesses.lean` holds values that meet the hypotheses of each one that has some.
+
+| Statements | Points read |
+| --- | --- |
+| `bu_values_iff` | at every width; at `N = 0` the one integer is 0, by 0x00 |
+| `bs_values_iff` | `N - 1` truncates only at `N = 0`: the integers are then 0 and -1, by 0x00 and 0x7F, as the transcribed rules say, so no `N ≥ 1` is needed |
+| `decode_same_rest` | the two widths are independent, and the values may differ (0x40 is 64 and -64): only the rest is compared |
+| `bu_bs_same_bytes` | `k ≥ 1`: at `k = 0`, 0x7F is a signed encoding and not an unsigned one; false at other widths: 0x10 is a `uN(5)` and no `sN(5)` |
+| `encode_u_shift`, `encode_s_shift` | not for 0, which takes one byte whatever the factor; `k = 0` included |
+| `encode_u_ones` | `2 ^ (7 * (k + 1)) - 1` never truncates; `k = 0` is 127, 0x7F |
+| `encode_u_length_mul` | an upper bound, not an equality: 2 times 3 takes one byte |
+| `encode_s_eq_encode_u` | natural numbers only; `Nat.log2 0` is 0 by Lean's definition, and 0 is 0x00 for both encoders |
