@@ -463,4 +463,75 @@ theorem bu_every_length (N n k : Nat) (hn : n < 2 ^ N) (h₁ : (encodeU n).lengt
 theorem bs_every_length (N : Nat) (i : Int) (k : Nat) (hi₁ : -2 ^ (N - 1) ≤ i) (hi₂ : i < 2 ^ (N - 1))
     (h₁ : (encodeS i).length ≤ k) (h₂ : k ≤ (N + 6) / 7) : ∃ bs, bs.length = k ∧ Bs N bs i := sorry
 
+/-! ## The grammars read on the bytes, the encoders one step at a time, and streams
+
+Which byte sequences `BuN` and `BsN` generate, said without the recursion; a redundant last byte taken away; the
+equations of the two encoders, free of their fuel; the unsigned and the signed encodings compared; the complement of the
+low seven bits; and values written one after another. -/
+
+/-- The sequences `BuN(N)` generates, told by their bytes: every byte but the last has its continuation bit, the last has
+not, the unused bits of the last are 0 (the note: « any unused bits in these bytes must be 0 »), and a byte follows
+another only while the width has bits left. -/
+theorem bu_iff_bytes (N : Nat) (init : List Nat) (last : Nat) :
+    (∃ n, Bu N (init ++ [last]) n) ↔
+      (∀ b ∈ init, 2 ^ 7 ≤ b ∧ b < 2 ^ 8) ∧ (init = [] ∨ 7 * init.length < N) ∧
+        last < 2 ^ 7 ∧ last < 2 ^ (N - 7 * init.length) := sorry
+
+/-- The sequences `BsN(N)` generates, told by their bytes: as for `BuN(N)`, but the unused bits of the last byte repeat
+its sign (the note: « 0 for positive values and 1 for negative ones »). -/
+theorem bs_iff_bytes (N : Nat) (init : List Nat) (last : Nat) :
+    (∃ i, Bs N (init ++ [last]) i) ↔
+      (∀ b ∈ init, 2 ^ 7 ≤ b ∧ b < 2 ^ 8) ∧ (init = [] ∨ 7 * init.length < N) ∧
+        ((last < 2 ^ 6 ∧ last < 2 ^ (N - 7 * init.length - 1)) ∨
+          (2 ^ 6 ≤ last ∧ last < 2 ^ 7 ∧ (last : Int) ≥ 2 ^ 7 - 2 ^ (N - 7 * init.length - 1))) := sorry
+
+/-- A trailing zero taken away: an unsigned encoding of two bytes or more that ends with 0x00 may be made one byte
+shorter, its value unchanged. -/
+theorem bu_strip_zero (N : Nat) (init : List Nat) (b n : Nat) (h : Bu N (init ++ [b, 0x00]) n) :
+    Bu N (init ++ [b % 2 ^ 7]) n := sorry
+
+/-- A repeated sign taken away: a signed encoding whose last byte only repeats the sign of the byte before it (0x00 after
+a sign bit 0, 0x7F after a sign bit 1) may be made one byte shorter, its value unchanged. -/
+theorem bs_strip_sign (N : Nat) (init : List Nat) (b last : Nat) (i : Int) (h : Bs N (init ++ [b, last]) i)
+    (hr : (last = 0x00 ∧ b % 2 ^ 7 < 2 ^ 6) ∨ (last = 0x7F ∧ 2 ^ 6 ≤ b % 2 ^ 7)) :
+    Bs N (init ++ [b % 2 ^ 7]) i := sorry
+
+/-- The encoder one step at a time: a value of more than seven bits is its low seven bits, then the encoding of the rest. -/
+theorem encode_u_cons (n : Nat) (h : 2 ^ 7 ≤ n) : encodeU n = (n % 2 ^ 7 + 2 ^ 7) :: encodeU (n / 2 ^ 7) := sorry
+
+/-- The signed encoder one step at a time: a value that does not fit seven bits is its low seven bits, then the encoding
+of the rest. -/
+theorem encode_s_cons (i : Int) (h : i < -2 ^ 6 ∨ 2 ^ 6 ≤ i) :
+    encodeS i = ((i % 2 ^ 7).toNat + 2 ^ 7) :: encodeS (i / 2 ^ 7) := sorry
+
+/-- A larger value never has a shorter encoding by the encoder. -/
+theorem encode_u_length_mono (a b : Nat) (h : a ≤ b) : (encodeU a).length ≤ (encodeU b).length := sorry
+
+/-- The price of the sign bit: a natural number takes, signed, the bytes its double takes unsigned. -/
+theorem encode_s_length_double (n : Nat) : (encodeS (n : Int)).length = (encodeU (2 * n)).length := sorry
+
+/-- The complement: the low seven bits of every byte flipped, a signed encoding of `i` is one of `-i - 1`, at the same
+width. -/
+theorem bs_complement (N : Nat) (bs : List Nat) (i : Int) (h : Bs N bs i) :
+    Bs N (bs.map (fun b => b / 2 ^ 7 * 2 ^ 7 + (2 ^ 7 - 1 - b % 2 ^ 7))) (-i - 1) := sorry
+
+/-- The signed encoder writes `-i - 1` as it writes `i`, the low seven bits of every byte flipped. -/
+theorem encode_s_complement (i : Int) :
+    encodeS (-i - 1) = (encodeS i).map (fun b => b / 2 ^ 7 * 2 ^ 7 + (2 ^ 7 - 1 - b % 2 ^ 7)) := sorry
+
+/-- One sequence read unsigned and signed, at any two widths: the two values agree modulo 2^(7 * k) for its `k` bytes,
+and the unsigned one is the remainder. -/
+theorem bu_bs_mod (N M : Nat) (bs : List Nat) (n : Nat) (i : Int) (h₁ : Bu N bs n) (h₂ : Bs M bs i) :
+    (n : Int) = i % 2 ^ (7 * bs.length) := sorry
+
+/-- One sequence read as an `iN(N)` and as a wider `iN(M)`: the first value is the second modulo 2^N. -/
+theorem bi_widen_mod (N M : Nat) (bs : List Nat) (n m : Nat) (h₁ : Bi N bs n) (h₂ : Bi M bs m) (hNM : N ≤ M) :
+    n = m % 2 ^ N := sorry
+
+/-- A stream: values written one after another by the encoder, with nothing between them, determine their list. -/
+theorem encode_u_stream (xs ys : List Nat) (h : xs.flatMap encodeU = ys.flatMap encodeU) : xs = ys := sorry
+
+/-- A stream of signed values determines their list too. -/
+theorem encode_s_stream (xs ys : List Int) (h : xs.flatMap encodeS = ys.flatMap encodeS) : xs = ys := sorry
+
 end Statements
