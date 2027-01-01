@@ -259,3 +259,26 @@ project's encoders and decoders. How they were read before being published here:
 | `encode_u_ones` | `2 ^ (7 * (k + 1)) - 1` never truncates; `k = 0` is 127, 0x7F |
 | `encode_u_length_mul` | an upper bound, not an equality: 2 times 3 takes one byte |
 | `encode_s_eq_encode_u` | natural numbers only; `Nat.log2 0` is 0 by Lean's definition, and 0 is 0x00 for both encoders |
+
+## Suffixes and prefixes, sequences of encodings, lengths under addition and negation (1 January 2027)
+
+Ten statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are consequences of its grammars, or facts of the
+project's encoders. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and four of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 7f368c1), the second
+  kernel included. The proofs are kept out of the repository;
+- `Witnesses.lean` holds values that meet the hypotheses of each one that has some.
+
+| Statements | Points read |
+| --- | --- |
+| `encode_u_drop`, `encode_s_drop` | `k` below the length: with every byte dropped the left side is empty and no encoding is; the signed division is the floor's |
+| `encode_u_take` | both encodings go on after `k` bytes: otherwise a last byte differs from a continuation byte, 3 and 131 at `k = 1` |
+| `bu_stream`, `bs_stream` | each encoding has a width and a value of its own, and is not the encoder's alone, so they say more than `encode_u_stream` and `encode_s_stream`; the sequences of encodings are equal, hence the values |
+| `encode_u_length_add` | a bound that is reached: 127 + 1 takes two bytes |
+| `encode_s_length_mono` | not negative: -65 is below 0 and takes two bytes |
+| `encode_s_length_neg` | a bound that is reached: -64 takes one byte and 64 two |
+| `encode_u_pow_two` | `k = 0` is 1, 0x01 |
+| `encode_s_neg_pow_two` | `-2 ^ k` is the opposite of `2 ^ k`; the last byte's subtraction never truncates, as `k % 7` is below 7; `k = 0` is -1, 0x7F |

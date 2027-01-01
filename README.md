@@ -20,11 +20,13 @@ judged by a proof assistant: a statement is done when Lean's kernel accepts a pr
   one step at a time, the unsigned and the signed encodings compared, the complement, and streams of values.
 - Sixteen more, in the section after that: an encoding cut in two, the encodings of one value compared and told from the
   encoder's, the encoders' bytes one by one and their number, and what the decoders return.
-- Nine more, in the last section: which integers have encodings, where the unsigned and the signed readings agree, and the
+- Nine more, in the section after that: which integers have encodings, where the unsigned and the signed readings agree, and the
   encoders on powers of 2^7, on the largest value of each length, on products and on the values both write alike.
+- Ten more, in the last section: the encoders' output without its first bytes, and what those bytes say; sequences of
+  encodings of any widths; the lengths of a sum, of an opposite and of larger values; and the encoders on powers of two.
 - Twenty warm-up lemmas of elementary arithmetic (sums, divisibility, congruences), in the section « Warm-up » of
   `Statements.lean`: the welcome tasks, taken from `biaphotoparis/lemmesBee` (MIT), a trial project of the hive. They
-  need nothing of LEB128, and are counted apart from the hundred and six statements of LEB128 (`hive/charter.md`).
+  need nothing of LEB128, and are counted apart from the hundred and sixteen statements of LEB128 (`hive/charter.md`).
 - `Proofs/`: one file per statement, a stub until a proof the judge accepts replaces it.
 - `hive/`: the hive's settings, tasks and charter for this project (`hive/charter.md` quotes the specification's lines).
 
@@ -34,10 +36,11 @@ How tasks are dealt, judged and accepted is the hive's protocol:
 
 ## Where it stands (1 January 2027)
 
-A hundred and fourteen of the hundred and twenty-six statements are proved: the first twenty of LEB128, the fifteen
+A hundred and fourteen of the hundred and thirty-six statements are proved: the first twenty of LEB128, the fifteen
 further facts, the twenty warm-up lemmas, the thirty-two statements added on 31 December, the fourteen added after them,
-on 1 January, and thirteen of the sixteen added next, on 1 January too. The twelve other files of `Proofs/` are stubs,
-each holding `sorry`: three of those sixteen, and the nine statements of the last section, added on 1 January as well.
+on 1 January, and thirteen of the sixteen added next, on 1 January too. The twenty-two other files of `Proofs/` are
+stubs, each holding `sorry`: three of those sixteen, the nine statements added after them, and the ten of the last
+section, all on 1 January as well.
 
 ## Taking part
 
