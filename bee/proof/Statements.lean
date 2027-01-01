@@ -534,4 +534,88 @@ theorem encode_u_stream (xs ys : List Nat) (h : xs.flatMap encodeU = ys.flatMap 
 /-- A stream of signed values determines their list too. -/
 theorem encode_s_stream (xs ys : List Int) (h : xs.flatMap encodeS = ys.flatMap encodeS) : xs = ys := sorry
 
+/-! ## Encodings taken apart, every encoding of a value, and the encoders' bytes one by one
+
+An encoding cut after any of its continuation bytes; encodings of one value compared, and each of them told as the
+encoder's made longer; the bytes of the two encoders and their number, without recursion; and what the decoders return. -/
+
+/-- An unsigned encoding cut after some of its continuation bytes: the rest is an encoding at the width those bytes
+leave, and the value is their low seven bits put before the rest's. -/
+theorem bu_split (N : Nat) (init bs : List Nat) (n : Nat) (hc : ∀ b ∈ init, 2 ^ 7 ≤ b ∧ b < 2 ^ 8)
+    (room : 7 * init.length < N) :
+    Bu N (init ++ bs) n ↔
+      ∃ m, Bu (N - 7 * init.length) bs m ∧ n = init.foldr (fun b acc => b % 2 ^ 7 + 2 ^ 7 * acc) m := sorry
+
+/-- A signed encoding cut after some of its continuation bytes: the same, the sign being the rest's. -/
+theorem bs_split (N : Nat) (init bs : List Nat) (i : Int) (hc : ∀ b ∈ init, 2 ^ 7 ≤ b ∧ b < 2 ^ 8)
+    (room : 7 * init.length < N) :
+    Bs N (init ++ bs) i ↔
+      ∃ j : Int, Bs (N - 7 * init.length) bs j ∧
+        i = init.foldr (fun (b : Nat) (acc : Int) => (b : Int) % 2 ^ 7 + 2 ^ 7 * acc) j := sorry
+
+/-- Two unsigned encodings of one value with as many bytes are the same, whatever their widths: only the length is free. -/
+theorem bu_same_length (N M : Nat) (bs cs : List Nat) (n : Nat) (h₁ : Bu N bs n) (h₂ : Bu M cs n)
+    (hl : bs.length = cs.length) : bs = cs := sorry
+
+/-- Two signed encodings of one value with as many bytes are the same too. -/
+theorem bs_same_length (N M : Nat) (bs cs : List Nat) (i : Int) (h₁ : Bs N bs i) (h₂ : Bs M cs i)
+    (hl : bs.length = cs.length) : bs = cs := sorry
+
+/-- Two encodings of one `iN(N)` value with as many bytes are the same (`N ≥ 1`), at one width. -/
+theorem bi_same_length (N : Nat) (bs cs : List Nat) (n : Nat) (hN : 0 < N) (h₁ : Bi N bs n) (h₂ : Bi N cs n)
+    (hl : bs.length = cs.length) : bs = cs := sorry
+
+/-- The encoder's bytes one by one: byte `k` holds the bits `7 * k` to `7 * k + 6` of the value, and the continuation bit
+when another byte follows. -/
+theorem encode_u_digit (n k : Nat) (h : k < (encodeU n).length) :
+    (encodeU n)[k]? = some (n / 2 ^ (7 * k) % 2 ^ 7 + if k + 1 < (encodeU n).length then 2 ^ 7 else 0) := sorry
+
+/-- The signed encoder's bytes one by one: the same bits, of the two's complement of a negative value. -/
+theorem encode_s_digit (i : Int) (k : Nat) (h : k < (encodeS i).length) :
+    (encodeS i)[k]? =
+      some ((i / 2 ^ (7 * k) % 2 ^ 7).toNat + if k + 1 < (encodeS i).length then 2 ^ 7 else 0) := sorry
+
+/-- The encoder's length by the binary logarithm (`Nat.log2 0` is 0, and 0 takes one byte). -/
+theorem encode_u_length_log2 (n : Nat) : (encodeU n).length = Nat.log2 n / 7 + 1 := sorry
+
+/-- The signed encoder's length by the binary logarithm: that of twice the value, or twice its complement `-i - 1` when
+it is negative, the bit more being the sign's. -/
+theorem encode_s_length_log2 (i : Int) :
+    (encodeS i).length = Nat.log2 (2 * (if 0 ≤ i then i else -i - 1).toNat) / 7 + 1 := sorry
+
+/-- Every unsigned encoding is the encoder's, or the encoder's made longer: its last byte given the continuation bit,
+then some bytes 0x80, then 0x00. -/
+theorem bu_padded (N : Nat) (bs : List Nat) (n : Nat) (h : Bu N bs n) :
+    bs = encodeU n ∨ ∃ (init : List Nat) (last k : Nat), encodeU n = init ++ [last] ∧
+      bs = init ++ [last + 2 ^ 7] ++ List.replicate k 0x80 ++ [0x00] := sorry
+
+/-- Every signed encoding is the signed encoder's, or that one made longer by its sign: some bytes 0x80 then 0x00 after a
+sign bit 0, some bytes 0xFF then 0x7F after a sign bit 1. -/
+theorem bs_padded (N : Nat) (bs : List Nat) (i : Int) (h : Bs N bs i) :
+    bs = encodeS i ∨ ∃ (init : List Nat) (last k : Nat), encodeS i = init ++ [last] ∧
+      bs = init ++ [last + 2 ^ 7] ++ List.replicate k (if last < 2 ^ 6 then 0x80 else 0xFF) ++
+        [if last < 2 ^ 6 then 0x00 else 0x7F] := sorry
+
+/-- What the decoder returns is a `uN(N)` value. -/
+theorem decode_u_value_lt (N : Nat) (bs rest : List Nat) (n : Nat) (h : decodeU N bs = some (n, rest)) :
+    n < 2 ^ N := sorry
+
+/-- What the signed decoder returns is an `sN(N)` value. -/
+theorem decode_s_value_range (N : Nat) (bs rest : List Nat) (i : Int) (h : decodeS N bs = some (i, rest)) :
+    -2 ^ (N - 1) ≤ i ∧ i < 2 ^ (N - 1) := sorry
+
+/-- What the decoder read, written again by the encoder, is read the same at the same width: an encoding may always be
+replaced by the shortest one. -/
+theorem decode_u_reencode (N : Nat) (bs rest : List Nat) (n : Nat) (h : decodeU N bs = some (n, rest)) :
+    decodeU N (encodeU n ++ rest) = some (n, rest) := sorry
+
+/-- What the signed decoder read, written again by the signed encoder, is read the same too. -/
+theorem decode_s_reencode (N : Nat) (bs rest : List Nat) (i : Int) (h : decodeS N bs = some (i, rest)) :
+    decodeS N (encodeS i ++ rest) = some (i, rest) := sorry
+
+/-- Where the signed decoder returns a value that is not negative, the unsigned decoder returns the same one, and leaves
+the same rest. -/
+theorem decode_u_of_s (N : Nat) (bs rest : List Nat) (n : Nat) (h : decodeS N bs = some ((n : Int), rest)) :
+    decodeU N bs = some (n, rest) := sorry
+
 end Statements
