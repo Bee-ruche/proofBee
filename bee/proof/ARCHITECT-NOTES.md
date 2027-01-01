@@ -182,3 +182,31 @@ project's encoders and decoders. How they were read before being published here:
 | `bi_value_mod` | `%` on `Int` is Euclidean, never negative; holds at `N = 0`, where both sides are 0 |
 | `inv_signed_surjective` | `N ≥ 1`; with `inv_signed_injective`, a bijection between `sN(N)` and `uN(N)` |
 | `bu_every_length`, `bs_every_length` | `k` from the encoder's length to ceil(N/7); at `N = 0` no `k` meets both bounds, and nothing is claimed |
+
+## The grammars read on the bytes, the encoders one step at a time, and streams (1 January 2027)
+
+Fourteen statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words, though the first two say what its note says of the unused
+bits: they are consequences of its grammars, or facts of the project's encoders. How they were read before being
+published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and three of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at a1f7851), the second
+  kernel included. The proofs are kept out of the repository;
+- the hive's statements' gate (`gate/Gate.lean` at the same commit) says OK of all 101; `Witnesses.lean` holds values
+  that meet the hypotheses of each one that has some.
+
+| Statements | Points read |
+| --- | --- |
+| `bu_iff_bytes` | `N - 7 * init.length` truncates only where a byte has no room, which the second clause excludes unless `init` is empty; holds at `N = 0`, where 0x00 alone is generated |
+| `bs_iff_bytes` | the same, and `N - 7 * init.length - 1` truncates only at `N = 0`: there 0x00 and 0x7F are generated, as the transcribed rules say |
+| `bu_strip_zero` | the converse of `bu_pad_zero`; `b % 2 ^ 7` and not `b - 2 ^ 7`, so that nothing truncates; no condition of width: a longer encoding had room |
+| `bs_strip_sign` | the converse of `bs_pad_sign`; the two cases are those `encode_s_minimal` excludes |
+| `encode_u_cons`, `encode_s_cons` | the encoders' equations without their fuel; `i / 2 ^ 7` is the floor's division, `i % 2 ^ 7` is never negative |
+| `encode_u_length_mono` | not strict: 0 and 127 both take one byte |
+| `encode_s_length_double` | for natural numbers; a negative `i` takes the bytes of `-i - 1` (`encode_s_complement`) |
+| `bs_complement`, `encode_s_complement` | `2 ^ 7 - 1 - b % 2 ^ 7` never truncates; the continuation bit is kept |
+| `bu_bs_mod` | the two widths are independent; `%` on `Int` is Euclidean, never negative |
+| `bi_widen_mod` | one sequence at two widths gives two values where the signed one is negative; holds at `N = 0` |
+| `encode_u_stream`, `encode_s_stream` | `flatMap` writes the encodings one after another; the empty list included |
