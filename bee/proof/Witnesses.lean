@@ -343,4 +343,44 @@ theorem encode_u_shift : ∃ n _k : Nat, 0 < n := ⟨624485, 2, by decide⟩
 
 theorem encode_s_shift : ∃ (i : Int) (_k : Nat), i ≠ 0 := ⟨-123456, 2, by decide⟩
 
+/-! Suffixes and prefixes of the encoders' output, sequences of encodings, and lengths: six of the ten have hypotheses
+(the four others hold for all values). -/
+
+theorem encode_u_drop : ∃ n k : Nat, k < (encodeU n).length := ⟨300, 1, by decide⟩
+
+theorem encode_s_drop : ∃ (i : Int) (k : Nat), k < (encodeS i).length := ⟨-300, 1, by decide⟩
+
+theorem encode_u_take : ∃ a b k : Nat, k < (encodeU a).length ∧ k < (encodeU b).length :=
+  ⟨300, 428, 1, by decide, by decide⟩
+
+/-- The note's two encodings of 3 as a u8, one after the other. -/
+theorem bu_stream : ∃ xs ys : List (List Nat), (∀ bs ∈ xs, ∃ N n, Bu N bs n) ∧ (∀ bs ∈ ys, ∃ N n, Bu N bs n) ∧
+    xs.flatten = ys.flatten := by
+  have h : ∀ bs ∈ [[0x03], [0x83, 0x00]], ∃ N n, Bu N bs n := by
+    intro bs hb
+    cases hb with
+    | head => exact ⟨8, 3, .last (by decide) (by decide)⟩
+    | tail _ hb =>
+      cases hb with
+      | head =>
+        exact ⟨8, _, .more (by decide) (by decide) (by decide) (.last (n := 0) (by decide) (by decide))⟩
+      | tail _ hb => cases hb
+  exact ⟨_, _, h, h, rfl⟩
+
+/-- The note's 0x7E and 0xFE 0x7F, two encodings of -2 as an s16, one after the other. -/
+theorem bs_stream : ∃ xs ys : List (List Nat), (∀ bs ∈ xs, ∃ N i, Bs N bs i) ∧ (∀ bs ∈ ys, ∃ N i, Bs N bs i) ∧
+    xs.flatten = ys.flatten := by
+  have h : ∀ bs ∈ [[0x7E], [0xFE, 0x7F]], ∃ N i, Bs N bs i := by
+    intro bs hb
+    cases hb with
+    | head => exact ⟨16, _, .neg (by decide) (by decide) (by decide)⟩
+    | tail _ hb =>
+      cases hb with
+      | head =>
+        exact ⟨16, _, .more (by decide) (by decide) (by decide) (.neg (n := 0x7F) (by decide) (by decide) (by decide))⟩
+      | tail _ hb => cases hb
+  exact ⟨_, _, h, h, rfl⟩
+
+theorem encode_s_length_mono : ∃ i j : Int, 0 ≤ i ∧ i ≤ j := ⟨63, 64, by decide, by decide⟩
+
 end Witnesses
