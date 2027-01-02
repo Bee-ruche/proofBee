@@ -565,4 +565,38 @@ theorem bi_bit : ∃ (N : Nat) (bs : List Nat) (n t : Nat), Bi N bs n ∧ t < N 
 theorem encode_s_order : ∃ (i j : Int), i < 0 ↔ j < 0 :=
   ⟨-123456, -300, by decide⟩
 
+/-! How many encodings a width has, how many bytes its values take, and bitwise operations byte by byte: the statements
+`bu_count_all` and `encode_u_length_sum` have no hypothesis. -/
+
+theorem bs_count_all : ∃ (N : Nat), 0 < N :=
+  ⟨33, by decide⟩
+
+/-- 0xAC 0x82 0x00 encodes 300 as a u32, one byte longer than it needs. -/
+theorem u32_300_padded : Bu 32 [0xAC, 0x82, 0x00] 300 :=
+  .more (by decide) (by decide) (by decide) (.more (by decide) (by decide) (by decide) (.last (by decide) (by decide)))
+
+/-- 0xE5 0x8E 0x26 encodes 624485 as an s64 too. -/
+theorem s64_624485 : Bs 64 [0xE5, 0x8E, 0x26] 624485 :=
+  .more (i := 4878) (by decide) (by decide) (by decide)
+    (.more (i := 38) (by decide) (by decide) (by decide) (.pos (by decide) (by decide)))
+
+theorem bu_and : ∃ (N : Nat) (bs cs : List Nat) (a b : Nat), Bu N bs a ∧ Bu N cs b ∧ bs.length = cs.length :=
+  ⟨32, _, _, 624485, _, u32_624485, u32_300_padded, rfl⟩
+
+theorem bu_or : ∃ (N : Nat) (bs cs : List Nat) (a b : Nat), Bu N bs a ∧ Bu N cs b ∧ bs.length = cs.length :=
+  ⟨32, _, _, 624485, _, u32_624485, u32_300_padded, rfl⟩
+
+theorem bu_xor : ∃ (N : Nat) (bs cs : List Nat) (a b : Nat), Bu N bs a ∧ Bu N cs b ∧ bs.length = cs.length :=
+  ⟨32, _, _, 624485, _, u32_624485, u32_300_padded, rfl⟩
+
+/-- A negative value and a positive one. -/
+theorem bi_and : ∃ (N : Nat) (bs cs : List Nat) (a b : Nat), Bi N bs a ∧ Bi N cs b ∧ bs.length = cs.length :=
+  ⟨64, _, _, 2 ^ 64 - 123456, 624485, ⟨-123456, s64_minus_123456, by decide⟩, ⟨624485, s64_624485, by decide⟩, rfl⟩
+
+theorem bi_or : ∃ (N : Nat) (bs cs : List Nat) (a b : Nat), Bi N bs a ∧ Bi N cs b ∧ bs.length = cs.length :=
+  ⟨64, _, _, 2 ^ 64 - 123456, 624485, ⟨-123456, s64_minus_123456, by decide⟩, ⟨624485, s64_624485, by decide⟩, rfl⟩
+
+theorem bi_xor : ∃ (N : Nat) (bs cs : List Nat) (a b : Nat), Bi N bs a ∧ Bi N cs b ∧ bs.length = cs.length :=
+  ⟨64, _, _, 2 ^ 64 - 123456, 624485, ⟨-123456, s64_minus_123456, by decide⟩, ⟨624485, s64_624485, by decide⟩, rfl⟩
+
 end Witnesses

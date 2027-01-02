@@ -1050,4 +1050,52 @@ theorem encode_u_length_xor (a b : Nat) :
       ((encodeU a).length ≠ (encodeU b).length →
         (encodeU (a ^^^ b)).length = max (encodeU a).length (encodeU b).length) := sorry
 
+/-! ## How many encodings a width has, how many bytes its values take, and bitwise operations byte by byte
+
+The number of byte sequences each grammar generates at a width; the bytes the encoder writes for all the values of a length
+and below; and the bitwise operations on values, done on the bytes of any two encodings of one length. -/
+
+/-- How many byte sequences encode a `uN(N)`: one for each value at the greatest length, and every sequence of each length
+below it. -/
+theorem bu_count_all (N : Nat) :
+    ∃ codes : List (List Nat), codes.Nodup ∧ (∀ bs, bs ∈ codes ↔ ∃ n, Bu N bs n) ∧
+      codes.length = 2 ^ N + ((List.range ((N - 1) / 7)).map (fun j => 2 ^ (7 * (j + 1)))).sum := sorry
+
+/-- How many byte sequences encode an `sN(N)`: as many as for a `uN(N)` (`N ≥ 1`). -/
+theorem bs_count_all (N : Nat) (hN : 0 < N) :
+    ∃ codes : List (List Nat), codes.Nodup ∧ (∀ bs, bs ∈ codes ↔ ∃ i, Bs N bs i) ∧
+      codes.length = 2 ^ N + ((List.range ((N - 1) / 7)).map (fun j => 2 ^ (7 * (j + 1)))).sum := sorry
+
+/-- How many bytes the encoder writes for all the values of at most `k + 1` bytes together: `k + 1` for each, less one for
+each value below each power of 2^7 on the way. -/
+theorem encode_u_length_sum (k : Nat) :
+    ((List.range (2 ^ (7 * (k + 1)))).map (fun n => (encodeU n).length)).sum +
+      ((List.range k).map (fun j => 2 ^ (7 * (j + 1)))).sum = (k + 1) * 2 ^ (7 * (k + 1)) := sorry
+
+/-- A bitwise « and » of two values is done byte by byte on any two of their unsigned encodings of one length. -/
+theorem bu_and (N : Nat) (bs cs : List Nat) (a b : Nat) (h₁ : Bu N bs a) (h₂ : Bu N cs b)
+    (hl : bs.length = cs.length) : Bu N (List.zipWith (fun x y => x &&& y) bs cs) (a &&& b) := sorry
+
+/-- A bitwise « or », in the same way. -/
+theorem bu_or (N : Nat) (bs cs : List Nat) (a b : Nat) (h₁ : Bu N bs a) (h₂ : Bu N cs b)
+    (hl : bs.length = cs.length) : Bu N (List.zipWith (fun x y => x ||| y) bs cs) (a ||| b) := sorry
+
+/-- A bitwise « exclusive or », in the same way, the continuation bit being taken from one of the two bytes alone. -/
+theorem bu_xor (N : Nat) (bs cs : List Nat) (a b : Nat) (h₁ : Bu N bs a) (h₂ : Bu N cs b)
+    (hl : bs.length = cs.length) : Bu N (List.zipWith (fun x y => x % 2 ^ 7 ^^^ y) bs cs) (a ^^^ b) := sorry
+
+/-- A bitwise « and » of two `iN(N)` values is done byte by byte on any two of their encodings of one length: the sign
+extension in the last byte follows. -/
+theorem bi_and (N : Nat) (bs cs : List Nat) (a b : Nat) (h₁ : Bi N bs a) (h₂ : Bi N cs b)
+    (hl : bs.length = cs.length) : Bi N (List.zipWith (fun x y => x &&& y) bs cs) (a &&& b) := sorry
+
+/-- A bitwise « or » of two `iN(N)` values, in the same way. -/
+theorem bi_or (N : Nat) (bs cs : List Nat) (a b : Nat) (h₁ : Bi N bs a) (h₂ : Bi N cs b)
+    (hl : bs.length = cs.length) : Bi N (List.zipWith (fun x y => x ||| y) bs cs) (a ||| b) := sorry
+
+/-- A bitwise « exclusive or » of two `iN(N)` values, in the same way, the continuation bit being taken from one of the two
+bytes alone. -/
+theorem bi_xor (N : Nat) (bs cs : List Nat) (a b : Nat) (h₁ : Bi N bs a) (h₂ : Bi N cs b)
+    (hl : bs.length = cs.length) : Bi N (List.zipWith (fun x y => x % 2 ^ 7 ^^^ y) bs cs) (a ^^^ b) := sorry
+
 end Statements
