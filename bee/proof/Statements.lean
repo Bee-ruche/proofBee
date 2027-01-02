@@ -937,4 +937,52 @@ whose bytes, read from the last to the first, come first in lexicographic order.
 theorem bu_lex (N M : Nat) (bs cs : List Nat) (a b : Nat) (h₁ : Bu N bs a) (h₂ : Bu M cs b)
     (hl : bs.length = cs.length) : a < b ↔ bs.reverse < cs.reverse := sorry
 
+/-! ## What a refusal means, where the next field begins, and sign extension
+
+Why a decoder refuses an input; the bytes left after a value, found without its value or its width; the integers of `BiN`
+as the signed decoder reads them, and read at a larger width; the order of all values on their bytes; and the order of any
+two signed encodings of one length. -/
+
+/-- The unsigned decoder refuses an input made of bytes for one of two reasons alone: the input ends before a last byte
+(one below 2^7), or it begins with an encoding whose value, or whose number of bytes, is too large for a `uN(N)`. -/
+theorem decode_u_refusal (N : Nat) (bs : List Nat) (hN : 0 < N) (hb : ∀ b ∈ bs, b < 2 ^ 8) :
+    decodeU N bs = none ↔ (∀ b ∈ bs, 2 ^ 7 ≤ b) ∨
+      ∃ (code rest : List Nat) (n : Nat), bs = code ++ rest ∧ Bu (7 * code.length) code n ∧
+        (2 ^ N ≤ n ∨ (N + 6) / 7 < code.length) := sorry
+
+/-- The signed decoder refuses an input made of bytes for the same two reasons alone, the value being outside the range of
+`sN(N)`. -/
+theorem decode_s_refusal (N : Nat) (bs : List Nat) (hN : 0 < N) (hb : ∀ b ∈ bs, b < 2 ^ 8) :
+    decodeS N bs = none ↔ (∀ b ∈ bs, 2 ^ 7 ≤ b) ∨
+      ∃ (code rest : List Nat) (i : Int), bs = code ++ rest ∧ Bs (7 * code.length) code i ∧
+        (i < -2 ^ (N - 1) ∨ 2 ^ (N - 1) ≤ i ∨ (N + 6) / 7 < code.length) := sorry
+
+/-- What the unsigned decoder leaves unread is what follows the first byte below 2^7, whatever the width and the value. -/
+theorem decode_u_rest (N : Nat) (bs rest : List Nat) (n : Nat) (h : decodeU N bs = some (n, rest)) :
+    rest = (bs.dropWhile (fun b => decide (2 ^ 7 ≤ b))).tail := sorry
+
+/-- What the signed decoder leaves unread is what follows the first byte below 2^7, whatever the width and the value. -/
+theorem decode_s_rest (N : Nat) (bs rest : List Nat) (i : Int) (h : decodeS N bs = some (i, rest)) :
+    rest = (bs.dropWhile (fun b => decide (2 ^ 7 ≤ b))).tail := sorry
+
+/-- The signed decoder followed by `$inv_signed_` reads exactly the encodings of `BiN(N)` at the front of its input. -/
+theorem decode_bi_correct (N : Nat) (bs rest : List Nat) (n : Nat) :
+    (∃ i, decodeS N bs = some (i, rest) ∧ n = invSigned N i) ↔ ∃ code, bs = code ++ rest ∧ Bi N code n := sorry
+
+/-- The encoding of an `iN(N)` read at a larger width `M` is that of its sign extension: the same value below 2^(N-1), and
+from there on the value with the bits `N` to `M - 1` set. -/
+theorem bi_sign_extend (N M : Nat) (bs : List Nat) (n : Nat) (hN : 0 < N) (h : Bi N bs n) (hNM : N ≤ M) :
+    Bi M bs (if n < 2 ^ (N - 1) then n else n + (2 ^ M - 2 ^ N)) := sorry
+
+/-- The order of values told from the encoder's bytes, whatever their number: a shorter encoding is that of a smaller
+value, and among those of one length the bytes read from the last to the first decide, in lexicographic order. -/
+theorem encode_u_order (a b : Nat) :
+    a < b ↔ (encodeU a).length < (encodeU b).length ∨
+      ((encodeU a).length = (encodeU b).length ∧ (encodeU a).reverse < (encodeU b).reverse) := sorry
+
+/-- Of any two signed encodings of as many bytes and of values of one sign, at any widths and not the encoder's alone, the
+smaller value is the one whose bytes, read from the last to the first, come first in lexicographic order. -/
+theorem bs_lex (N M : Nat) (bs cs : List Nat) (i j : Int) (h₁ : Bs N bs i) (h₂ : Bs M cs j)
+    (hl : bs.length = cs.length) (hs : i < 0 ↔ j < 0) : i < j ↔ bs.reverse < cs.reverse := sorry
+
 end Statements
