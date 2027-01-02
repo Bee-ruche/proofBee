@@ -491,3 +491,31 @@ and of the project's encoder. How they were read before being published here:
 | `encode_u_length_sum` | said as an addition, so that nothing is subtracted; the sum is over every value below 2^(7(k + 1)), 0 included |
 | `bu_and`, `bu_or`, `bu_xor` | one width and one length for the two encodings, padded ones included; the result is often longer than the encoder's; an « exclusive or » of two continuation bits would clear them, hence `x % 2 ^ 7` on one side |
 | `bi_and`, `bi_or`, `bi_xor` | the same bytes as for `BuN`, though the last byte holds the sign: its unused bits are copies of it, and stay so; true at `N = 0` too |
+
+## Values cut to fewer bits, `BiN` in order and counted, sums without a carry, values too large (2 January 2027)
+
+Ten statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are facts of the grammars `BuN`, `BsN` and `BiN`,
+and of the project's encoders and decoders. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- each evaluated, true on each case, the relations read through the project's decoders: the three cuts on 11,132 sequences of
+  one to four bytes at the widths 0 to 29 (some 55,000 to 62,000 cases each); `bi_lex` on 191,871 pairs at the widths 1 to 23;
+  `bu_add` on 61,566 pairs at the widths 0 to 23; `bi_count` against a count of all sequences of up to two bytes, for every value
+  at the widths 1 to 14; the two decoders on 33,804 and 67,608 cases at the widths 0 to 35; `stream_count` on 20,449 pairs of
+  encodings; the sum at `k` of 0 and 1;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and five of these and `rfl` after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 7f368c1), the second
+  kernel included. The proofs are kept out of the repository;
+- `Witnesses.lean` holds values that meet the hypotheses of each one that has some.
+
+| Statements | Points read |
+| --- | --- |
+| `bu_truncate`, `bs_truncate` | `encode_u_truncate` and `encode_s_truncate` without the encoder: any encoding, padded ones included; `getD` never gives its second argument, since `k` is below the length |
+| `bi_truncate` | needs `7 * (k + 1) ≤ N`: past the width, the last byte's unused bits are copies of the sign, which the value modulo 2^(7(k+1)) has not (2,744 of the cases above fail without it) |
+| `bi_lex` | no hypothesis on the signs, unlike `bs_lex`: `$inv_signed_` puts the negative values after the others, as their last byte does; false at `N = 0`, where 0x00 and 0x7F both encode 0 |
+| `bi_count` | the length is that of the signed encoder on the value `$inv_signed_` came from, as in `bi_every_length` |
+| `encode_s_length_sum` | the values are counted from -2^(7k+6) up, by a natural number less that power, in the integers; said as an addition, as `encode_u_length_sum` is |
+| `stream_count` | the two grammars may be mixed in one sequence, each encoding at a width of its own |
+| `bu_add` | the hypothesis is on the low seven bits of each pair of bytes; `a + b < 2 ^ N` is needed too: the last byte may hold fewer bits than seven (1,232 cases fail without it) |
+| `decode_u_encode`, `decode_s_encode` | `decode_encode_u` and `decode_encode_s` say the first half; the refusal is what is new; true at `N = 0` too |
