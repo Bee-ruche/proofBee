@@ -329,3 +329,28 @@ project's encoders and decoders. How they were read before being published here:
 | `bi_encode_valid`, `bi_encode_shortest` | the signed value is the one `$inv_signed_` sends to `n`; `N ≥ 1`, as `N - 1` truncates at 0 |
 | `decode_u_narrow`, `decode_s_narrow` | `bs.length - rest.length` bytes are read, said without subtraction; `N` may be larger than `M` too; at `N = 0` the bound on the bytes is 0 and no decoder reads 0 bytes, so nothing is claimed |
 | `decode_u_none_append`, `decode_s_none_append` | false with no byte below 2^7: 0x83 alone is refused and 0x83 0x00 is read |
+
+## Successors, powers and bitwise sums, values cut to fewer bits, and the input a decoder needs (2 January 2027)
+
+Ten statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are consequences of its grammars, or facts of the
+project's encoders and decoders. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- all ten evaluated on small values, true on each;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and four of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 7f368c1), the second
+  kernel included. The proofs are kept out of the repository;
+- `Witnesses.lean` holds values that meet the hypotheses of each one that has some.
+
+| Statements | Points read |
+| --- | --- |
+| `encode_u_succ` | false where the low seven bits are all set: 127 is 0x7F and 128 is 0x80 0x01 |
+| `encode_s_succ` | -1 is among the values left out by the first hypothesis; 63 is 0x3F and 64 is 0xC0 0x00; -65 is 0xBF 0x7F and -64 is 0x40 |
+| `encode_u_length_or` | an equality, with no hypothesis: « or » keeps the highest bit of both terms; 0 takes one byte |
+| `encode_u_length_pow` | false at `k = 0`: a ^ 0 is 1, one byte, and the bound would be 0 |
+| `encode_s_length_mul_ge` | false at 0, as `encode_u_length_mul_ge`; the bound is reached: 64 takes two bytes, 64 * 64 = 4096 two as well |
+| `encode_s_lex` | of one sign: 0x40 is -64 and 0x00 is 0, so the order of bytes puts the negative values after the others; 0 counts with the positive ones |
+| `encode_u_truncate` | `k` is the place of the last byte kept, so `k + 1` bytes are; the result may end with 0x00: it is an encoding, not always the encoder's |
+| `bs_value_of_bu` | an encoding has one byte at least, so `7 * bs.length - 1` truncates nowhere; the widths `N` and `M` are free of each other |
+| `decode_u_take`, `decode_s_take` | only the value is compared, as the rest is cut with the input; false at `N = 0`: no byte is left, and the decoder reads 0x00 there |
