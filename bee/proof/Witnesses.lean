@@ -506,4 +506,32 @@ theorem bu_lex : ∃ (N M : Nat) (bs cs : List Nat) (a b : Nat), Bu N bs a ∧ B
     .more (by decide) (by decide) (by decide) (.last (by decide) (by decide)),
     .more (by decide) (by decide) (by decide) (.last (by decide) (by decide)), by decide⟩
 
+/-! What a refusal means, where the next field begins, and sign extension: the statements `decode_bi_correct` and
+`encode_u_order` have no hypothesis. -/
+
+/-- 0x83 0x10, malformed as a u8, and a byte after it. -/
+theorem decode_u_refusal : ∃ (N : Nat) (bs : List Nat), 0 < N ∧ ∀ b ∈ bs, b < 2 ^ 8 :=
+  ⟨8, [0x83, 0x10, 0x05], by decide, by decide⟩
+
+/-- 0x83 0x3E, malformed as an s8, and a byte after it. -/
+theorem decode_s_refusal : ∃ (N : Nat) (bs : List Nat), 0 < N ∧ ∀ b ∈ bs, b < 2 ^ 8 :=
+  ⟨8, [0x83, 0x3E, 0x05], by decide, by decide⟩
+
+theorem decode_u_rest : ∃ (N : Nat) (bs rest : List Nat) (n : Nat), decodeU N bs = some (n, rest) :=
+  ⟨8, [0x83, 0x00, 0x05], [0x05], 3, by decide⟩
+
+theorem decode_s_rest : ∃ (N : Nat) (bs rest : List Nat) (i : Int), decodeS N bs = some (i, rest) :=
+  ⟨16, [0xFE, 0x7F, 0x05], [0x05], -2, by decide⟩
+
+theorem bi_sign_extend : ∃ (N M : Nat) (bs : List Nat) (n : Nat), 0 < N ∧ Bi N bs n ∧ N ≤ M :=
+  ⟨64, 128, _, 2 ^ 64 - 123456, by decide, ⟨-123456, s64_minus_123456, by decide⟩, by decide⟩
+
+/-- 0xFE 0x7F and 0xFF 0x7F: -2 and -1, each in one byte more than it needs, at two widths. -/
+theorem bs_lex : ∃ (N M : Nat) (bs cs : List Nat) (i j : Int), Bs N bs i ∧ Bs M cs j ∧ bs.length = cs.length ∧
+    (i < 0 ↔ j < 0) :=
+  ⟨16, 32, [0xFE, 0x7F], [0xFF, 0x7F], _, _,
+    .more (by decide) (by decide) (by decide) (.neg (n := 0x7F) (by decide) (by decide) (by decide)),
+    .more (by decide) (by decide) (by decide) (.neg (n := 0x7F) (by decide) (by decide) (by decide)),
+    by decide, by decide⟩
+
 end Witnesses
