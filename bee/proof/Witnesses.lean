@@ -599,4 +599,44 @@ theorem bi_or : ∃ (N : Nat) (bs cs : List Nat) (a b : Nat), Bi N bs a ∧ Bi N
 theorem bi_xor : ∃ (N : Nat) (bs cs : List Nat) (a b : Nat), Bi N bs a ∧ Bi N cs b ∧ bs.length = cs.length :=
   ⟨64, _, _, 2 ^ 64 - 123456, 624485, ⟨-123456, s64_minus_123456, by decide⟩, ⟨624485, s64_624485, by decide⟩, rfl⟩
 
+/-! Values cut to fewer bits on any encoding, `BiN` in order and counted, sums without a carry, and values too large: the
+statements `encode_s_length_sum`, `decode_u_encode` and `decode_s_encode` have no hypothesis. -/
+
+theorem bu_truncate : ∃ (N : Nat) (bs : List Nat) (n k : Nat), Bu N bs n ∧ k < bs.length :=
+  ⟨32, _, 624485, 1, u32_624485, by decide⟩
+
+theorem bs_truncate : ∃ (N : Nat) (bs : List Nat) (i : Int) (k : Nat), Bs N bs i ∧ k < bs.length :=
+  ⟨64, _, -123456, 1, s64_minus_123456, by decide⟩
+
+theorem bi_truncate : ∃ (N : Nat) (bs : List Nat) (n k : Nat), Bi N bs n ∧ k < bs.length ∧ 7 * (k + 1) ≤ N :=
+  ⟨64, _, 2 ^ 64 - 123456, 1, ⟨-123456, s64_minus_123456, by decide⟩, by decide, by decide⟩
+
+/-- A negative value and a positive one. -/
+theorem bi_lex : ∃ (N : Nat) (bs cs : List Nat) (a b : Nat), 0 < N ∧ Bi N bs a ∧ Bi N cs b ∧ bs.length = cs.length :=
+  ⟨64, _, _, 2 ^ 64 - 123456, 624485, by decide, ⟨-123456, s64_minus_123456, by decide⟩, ⟨624485, s64_624485, by decide⟩,
+    rfl⟩
+
+theorem bi_count : ∃ (N n : Nat), 0 < N ∧ n < 2 ^ N :=
+  ⟨33, 2 ^ 33 - 300, by decide, by decide⟩
+
+/-- An unsigned encoding, then a signed one. -/
+theorem stream_count : ∃ (codes : List (List Nat)), ∀ bs ∈ codes, (∃ N n, Bu N bs n) ∨ ∃ N i, Bs N bs i :=
+  ⟨[[0xE5, 0x8E, 0x26], [0xC0, 0xBB, 0x78]], by
+    intro bs h
+    cases h with
+    | head => exact .inl ⟨32, 624485, u32_624485⟩
+    | tail _ h =>
+      cases h with
+      | head => exact .inr ⟨64, -123456, s64_minus_123456⟩
+      | tail _ h => cases h⟩
+
+/-- 0x83 0x84 0x04 encodes 66051 as a u32. -/
+theorem u32_66051 : Bu 32 [0x83, 0x84, 0x04] 66051 :=
+  .more (m := 516) (by decide) (by decide) (by decide)
+    (.more (m := 4) (by decide) (by decide) (by decide) (.last (by decide) (by decide)))
+
+theorem bu_add : ∃ (N : Nat) (bs cs : List Nat) (a b : Nat), Bu N bs a ∧ Bu N cs b ∧ bs.length = cs.length ∧
+    (∀ p ∈ List.zip bs cs, p.1 % 2 ^ 7 + p.2 % 2 ^ 7 < 2 ^ 7) ∧ a + b < 2 ^ N :=
+  ⟨32, _, _, 66051, 300, u32_66051, u32_300_padded, rfl, by decide, by decide⟩
+
 end Witnesses
