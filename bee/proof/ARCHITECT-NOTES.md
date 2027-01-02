@@ -396,3 +396,29 @@ of `$inv_signed_`, and, for the last two, of the project's signed encoder. How t
 | `bi_every_length` | the integer under `encodeS` is the one of `bi_encode_valid`; false at `N = 0`: no length is left there |
 | `encode_s_length_div` | the division is the floor's, so that a negative value ends at -1, of one byte; the subtraction is the naturals', cut at 0 |
 | `encode_s_length_pow` | false at `k = 0`: 1 takes one byte |
+
+## Carries, quotients, values between two others, and flipped bytes (2 January 2027)
+
+Eight statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are facts of the grammar `BuN` and of the project's
+encoders and decoders. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- all eight evaluated, true on each case: the encoders on small values and around the changes of length, the relation
+  `Bu` and the decoders (through `decodeU`) on every sequence of up to three bytes among thirteen that matter, at the
+  widths 0 to 23;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and four of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 7f368c1), the second
+  kernel included. The proofs are kept out of the repository;
+- `Witnesses.lean` holds values that meet the hypotheses of each one.
+
+| Statements | Points read |
+| --- | --- |
+| `encode_u_succ_carry` | the case `encode_u_succ` leaves out; the first byte is the low seven bits of the next value, 0, with the continuation bit |
+| `encode_s_succ_carry` | false at -1: 0 is one byte, 0x00; the division is the floor's |
+| `encode_u_length_quotient` | the division is the naturals', and `a / 0` is 0: false at `b = 0` from 2^14 on |
+| `encode_s_length_quotient` | `Int`'s `/` and `%` leave a remainder that is not negative, for a divisor of either sign; false at `j = 0` |
+| `encode_s_length_between` | no sign is asked of the two ends: between a negative and a positive value too |
+| `bu_complement` | `n` is below 2^(7k), so the subtraction truncates nowhere; the width is the one the bytes fill, for the unused bits of a narrower one would be set by the flip |
+| `decode_s_of_u` | the width grows by one, for the sign: 0x3F, 63 as a u6, is refused as an s6 and read as an s7; `bs.length - rest.length` is the number of bytes read |
+| `bu_lex` | `encode_u_lex` said of any encodings, padded ones too; false without the equal lengths: 0x83 0x00 is 3, more than 0x02, and its last byte is the smaller; `<` on lists is the lexicographic order |

@@ -896,4 +896,45 @@ theorem encode_s_length_div (i : Int) (k : Nat) :
 theorem encode_s_length_pow (i : Int) (k : Nat) (hk : 0 < k) :
     (encodeS (i ^ k)).length ≤ k * (encodeS i).length := sorry
 
+/-! ## Carries, quotients, values between two others, and flipped bytes
+The encoding of the next value when the first byte is full; the least length of a quotient; the length of a value between
+two others; the low seven bits of an unsigned encoding flipped; the signed decoder on what the unsigned one reads; and the
+order of any two unsigned encodings of one length. -/
+
+/-- The next value, when the low seven bits are all set: its first byte is 0x80, and the carry goes to the rest. -/
+theorem encode_u_succ_carry (n : Nat) (h : n % 2 ^ 7 = 2 ^ 7 - 1) :
+    encodeU (n + 1) = 0x80 :: encodeU (n / 2 ^ 7 + 1) := sorry
+
+/-- The same of the signed encoder, the division being the floor's, but from -1 to 0: 0 takes one byte, 0x00. -/
+theorem encode_s_succ_carry (i : Int) (h : i % 2 ^ 7 = 2 ^ 7 - 1) (h₁ : i ≠ -1) :
+    encodeS (i + 1) = 0x80 :: encodeS (i / 2 ^ 7 + 1) := sorry
+
+/-- A value takes no more bytes than its quotient by another and that divisor together (a divisor of 1 or more). -/
+theorem encode_u_length_quotient (a b : Nat) (hb : 0 < b) :
+    (encodeU a).length ≤ (encodeU (a / b)).length + (encodeU b).length := sorry
+
+/-- The same of signed values, for a divisor other than 0, of either sign. -/
+theorem encode_s_length_quotient (i j : Int) (hj : j ≠ 0) :
+    (encodeS i).length ≤ (encodeS (i / j)).length + (encodeS j).length := sorry
+
+/-- A signed value between two others takes no more bytes than the longer of the two. -/
+theorem encode_s_length_between (i j v : Int) (h₁ : i ≤ v) (h₂ : v ≤ j) :
+    (encodeS v).length ≤ max (encodeS i).length (encodeS j).length := sorry
+
+/-- The low seven bits of every byte flipped, an unsigned encoding of `n` in `k` bytes is one of `2^(7k) - 1 - n`, at the
+width `7 * k` its bytes fill. -/
+theorem bu_complement (N : Nat) (bs : List Nat) (n : Nat) (h : Bu N bs n) :
+    Bu (7 * bs.length) (bs.map (fun b => b / 2 ^ 7 * 2 ^ 7 + (2 ^ 7 - 1 - b % 2 ^ 7))) (2 ^ (7 * bs.length) - 1 - n) :=
+  sorry
+
+/-- What the unsigned decoder reads, the signed one reads the same one bit wider, where the value leaves the sign bit of
+the last byte read at 0. -/
+theorem decode_s_of_u (N : Nat) (bs rest : List Nat) (n : Nat) (h : decodeU N bs = some (n, rest))
+    (hn : n < 2 ^ (7 * (bs.length - rest.length) - 1)) : decodeS (N + 1) bs = some ((n : Int), rest) := sorry
+
+/-- Of any two unsigned encodings of as many bytes, at any widths and not the encoder's alone, the smaller value is the one
+whose bytes, read from the last to the first, come first in lexicographic order. -/
+theorem bu_lex (N M : Nat) (bs cs : List Nat) (a b : Nat) (h₁ : Bu N bs a) (h₂ : Bu M cs b)
+    (hl : bs.length = cs.length) : a < b ↔ bs.reverse < cs.reverse := sorry
+
 end Statements
