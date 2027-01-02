@@ -469,3 +469,25 @@ session. The specification does not state them in these words: they are facts of
 | `bu_bit`, `bs_bit`, `bi_bit` | `getD` gives its second argument past the end of the list; the division is the floor's, so `i / 2 ^ t % 2` is bit `t` of the two's complement; `bi_bit` stops at the width, past which a value of `iN(N)` has no bit and the sign would still give 1 |
 | `encode_s_order` | `encode_s_lex` without its hypothesis on the lengths; for negative values the longer encoding is the smaller value's; values of two signs are left out: their bytes do not tell them by these two rules |
 | `encode_u_length_and`, `encode_u_length_xor` | beside `encode_u_length_or`; an « and » may be shorter than both terms, and an « exclusive or » of two terms of one length shorter than both: a term with itself gives 0 |
+
+## The number of encodings of a width, the bytes of its values, and bitwise operations (2 January 2027)
+
+Nine statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are facts of the grammars `BuN`, `BsN` and `BiN`,
+and of the project's encoder. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- each evaluated, true on each case: the six bitwise ones on every pair of sequences of one length, of up to three bytes, among 558 that
+  matter, at seventeen widths from 0 to 32, the relations read through the project's decoders; the two numbers of sequences
+  against a count of all those of up to two bytes, at the widths 0 to 14 (1 to 14 for `bs_count_all`); the sum at `k` of 0 and 1;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and four of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 7f368c1), the second
+  kernel included. The proofs are kept out of the repository;
+- `Witnesses.lean` holds values that meet the hypotheses of each one that has some.
+
+| Statements | Points read |
+| --- | --- |
+| `bu_count_all`, `bs_count_all` | sequences are counted, not values, so that `bu_count` summed over the values gives the first; `N - 1` truncates at `N = 0` alone, where the first still holds (0x00 alone) and the second fails (0x00 and 0x7F both encode) |
+| `encode_u_length_sum` | said as an addition, so that nothing is subtracted; the sum is over every value below 2^(7(k + 1)), 0 included |
+| `bu_and`, `bu_or`, `bu_xor` | one width and one length for the two encodings, padded ones included; the result is often longer than the encoder's; an « exclusive or » of two continuation bits would clear them, hence `x % 2 ^ 7` on one side |
+| `bi_and`, `bi_or`, `bi_xor` | the same bytes as for `BuN`, though the last byte holds the sign: its unused bits are copies of it, and stay so; true at `N = 0` too |
