@@ -405,4 +405,39 @@ theorem decode_s_truncated : ∃ (N _M : Nat) (bs : List Nat) (i : Int) (k : Nat
   ⟨16, 64, [0xFE, 0x7F], _, 1,
     .more (by decide) (by decide) (by decide) (.neg (n := 0x7F) (by decide) (by decide) (by decide)), by decide⟩
 
+/-! The signed encoder's first bytes, lengths and order, `BiN` written out, and the decoders at other widths: all ten have
+hypotheses. -/
+
+theorem encode_s_take : ∃ (i j : Int) (k : Nat), k < (encodeS i).length ∧ k < (encodeS j).length :=
+  ⟨-300, 84, 1, by decide, by decide⟩
+
+theorem encode_s_neg_unsigned : ∃ i : Int, i < 0 := ⟨-123456, by decide⟩
+
+theorem encode_u_length_mul_ge : ∃ a b : Nat, 0 < a ∧ 0 < b := ⟨300, 5, by decide, by decide⟩
+
+theorem encode_u_lex : ∃ a b : Nat, (encodeU a).length = (encodeU b).length := ⟨300, 385, by decide⟩
+
+theorem bi_encode_valid : ∃ N n : Nat, 0 < N ∧ n < 2 ^ N := ⟨64, 2 ^ 64 - 123456, by decide, by decide⟩
+
+theorem bi_encode_shortest : ∃ (N : Nat) (bs : List Nat) (n : Nat), 0 < N ∧ Bi N bs n :=
+  ⟨64, _, 2 ^ 64 - 123456, by decide, -123456, s64_minus_123456, by decide⟩
+
+/-- The note's 0x83 0x00, read at the width 64 and at the width 8. -/
+theorem decode_u_narrow : ∃ (N M : Nat) (bs rest : List Nat) (n : Nat), decodeU M bs = some (n, rest) ∧ n < 2 ^ N ∧
+    bs.length ≤ rest.length + (N + 6) / 7 :=
+  ⟨8, 64, [0x83, 0x00, 0x01], [0x01], 3, by decide, by decide, by decide⟩
+
+/-- The note's 0xFE 0xFF 0x7F, read at the width 64 and at the width 16. -/
+theorem decode_s_narrow : ∃ (N M : Nat) (bs rest : List Nat) (i : Int), decodeS M bs = some (i, rest) ∧
+    -2 ^ (N - 1) ≤ i ∧ i < 2 ^ (N - 1) ∧ bs.length ≤ rest.length + (N + 6) / 7 :=
+  ⟨16, 64, [0xFE, 0xFF, 0x7F, 0x01], [0x01], -2, by decide, by decide, by decide, by decide⟩
+
+/-- The note's 0x83 0x10, malformed as a u8. -/
+theorem decode_u_none_append : ∃ (N : Nat) (bs _extra : List Nat) (b : Nat), b ∈ bs ∧ b < 2 ^ 7 ∧ decodeU N bs = none :=
+  ⟨8, [0x83, 0x10], [0x01], 0x10, .tail _ (.head _), by decide, by decide⟩
+
+/-- The note's 0x83 0x3E, malformed as an s8. -/
+theorem decode_s_none_append : ∃ (N : Nat) (bs _extra : List Nat) (b : Nat), b ∈ bs ∧ b < 2 ^ 7 ∧ decodeS N bs = none :=
+  ⟨8, [0x83, 0x3E], [0x01], 0x3E, .tail _ (.head _), by decide, by decide⟩
+
 end Witnesses
