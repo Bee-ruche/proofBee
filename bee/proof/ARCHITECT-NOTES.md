@@ -306,3 +306,26 @@ project's encoders and decoders. How they were read before being published here:
 | `encode_u_concat` | `b = 0` is left out: it would leave its own byte after the `k`; `a` may have fewer than `7 * k` bits, its high bytes are then 0x80; `k = 0` included |
 | `encode_s_concat` | the low bits are a natural number, the sign is `i`'s alone; -1 is left out as well as 0: 64 - 128 is -64, one byte |
 | `decode_u_truncated`, `decode_s_truncated` | the decoder's width `M` is free of the encoding's `N`; `k = 0` is the empty input |
+
+## The signed encoder's first bytes, lengths and order, `BiN` written out, and the decoders at other widths (2 January 2027)
+
+Ten statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are consequences of its grammars, or facts of the
+project's encoders and decoders. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- all ten evaluated on small values, true on each;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and four of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 7f368c1), the second
+  kernel included. The proofs are kept out of the repository;
+- `Witnesses.lean` holds values that meet the hypotheses of each one.
+
+| Statements | Points read |
+| --- | --- |
+| `encode_s_take` | both encodings go on after `k` bytes, as in `encode_u_take`; `%` on `Int` is the remainder that is never negative |
+| `encode_s_neg_unsigned` | `toNat` loses nothing: the value is at least -2^(7k-1), so the sum is positive; -1 is 127, 0x7F |
+| `encode_u_length_mul_ge` | false at 0: 0 times 300 takes one byte, 0 and 300 take three; with `encode_u_length_mul`, a product takes the bytes of both factors, or one less |
+| `encode_u_lex` | the lengths are equal: the last byte weighs the most, and the continuation bits stand at the same places; the order is Lean's `<` on `List Nat` |
+| `bi_encode_valid`, `bi_encode_shortest` | the signed value is the one `$inv_signed_` sends to `n`; `N ≥ 1`, as `N - 1` truncates at 0 |
+| `decode_u_narrow`, `decode_s_narrow` | `bs.length - rest.length` bytes are read, said without subtraction; `N` may be larger than `M` too; at `N = 0` the bound on the bytes is 0 and no decoder reads 0 bytes, so nothing is claimed |
+| `decode_u_none_append`, `decode_s_none_append` | false with no byte below 2^7: 0x83 alone is refused and 0x83 0x00 is read |
