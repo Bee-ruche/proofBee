@@ -354,3 +354,23 @@ project's encoders and decoders. How they were read before being published here:
 | `encode_u_truncate` | `k` is the place of the last byte kept, so `k + 1` bytes are; the result may end with 0x00: it is an encoding, not always the encoder's |
 | `bs_value_of_bu` | an encoding has one byte at least, so `7 * bs.length - 1` truncates nowhere; the widths `N` and `M` are free of each other |
 | `decode_u_take`, `decode_s_take` | only the value is compared, as the rest is cut with the input; false at `N = 0`: no byte is left, and the decoder reads 0x00 there |
+
+## Signed values cut to fewer bits, and the lengths of differences, quotients and natural numbers (2 January 2027)
+
+Four statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are facts of the project's encoders and, for the
+first, of the grammar `BsN` too. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- all four evaluated on small values and around the changes of length, true on each;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and four of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 7f368c1), the second
+  kernel included. The proofs are kept out of the repository;
+- `Witnesses.lean` holds values that meet the hypothesis of the one that has some.
+
+| Statements | Points read |
+| --- | --- |
+| `encode_s_truncate` | `Int.bmod x m` is from -m/2 to m/2 - 1 for an even `m`, here a power of two: the range of `sN(7(k+1))`; the division and the remainder are the floor's; the result may be longer than the encoder's |
+| `encode_s_length_sub` | not `encode_s_length_add` on `-j`: the opposite may take one byte more, and the bound would be one too large |
+| `encode_u_length_div` | the subtraction is the naturals', cut at 0; the maximum says that 0 takes one byte |
+| `encode_s_length_nat` | both bounds are reached: 63 takes one byte in both, 64 takes one unsigned and two signed |
