@@ -797,4 +797,55 @@ theorem decode_u_none_append (N : Nat) (bs extra : List Nat) (b : Nat) (hb : b �
 theorem decode_s_none_append (N : Nat) (bs extra : List Nat) (b : Nat) (hb : b ∈ bs) (hl : b < 2 ^ 7)
     (h : decodeS N bs = none) : decodeS N (bs ++ extra) = none := sorry
 
+
+/-! ## Successors, powers and bitwise sums, values cut to fewer bits, and the input a decoder needs
+
+The encoding of the next value; the lengths of powers, of signed products and of bitwise sums; the order of signed values
+read on their bytes; a value cut to its low bits, on its bytes; the signed value of a sequence from its unsigned one; and
+how much of its input a decoder looks at. -/
+
+/-- The next value, when the low seven bits are not all set: its encoding differs by 1 in the first byte alone. -/
+theorem encode_u_succ (n : Nat) (h : n % 2 ^ 7 ≠ 2 ^ 7 - 1) :
+    ∃ (b : Nat) (bs : List Nat), encodeU n = b :: bs ∧ encodeU (n + 1) = (b + 1) :: bs := sorry
+
+/-- The same of the signed encoder, but at the two values where the number of bytes changes: from 2^6 - 1 to 2^6, and from
+-2^6 - 1 to -2^6. -/
+theorem encode_s_succ (i : Int) (h : i % 2 ^ 7 ≠ 2 ^ 7 - 1) (h₁ : i ≠ 2 ^ 6 - 1) (h₂ : i ≠ -2 ^ 6 - 1) :
+    ∃ (b : Nat) (bs : List Nat), encodeS i = b :: bs ∧ encodeS (i + 1) = (b + 1) :: bs := sorry
+
+/-- A bitwise « or » takes exactly the bytes of the longer of its two terms. -/
+theorem encode_u_length_or (a b : Nat) :
+    (encodeU (a ||| b)).length = max (encodeU a).length (encodeU b).length := sorry
+
+/-- A power takes at most its exponent times the bytes of its base (an exponent of 1 or more). -/
+theorem encode_u_length_pow (a k : Nat) (hk : 0 < k) : (encodeU (a ^ k)).length ≤ k * (encodeU a).length := sorry
+
+/-- A product of two signed values other than 0 takes at most two bytes less than its two factors together. -/
+theorem encode_s_length_mul_ge (i j : Int) (hi : i ≠ 0) (hj : j ≠ 0) :
+    (encodeS i).length + (encodeS j).length ≤ (encodeS (i * j)).length + 2 := sorry
+
+/-- Of two signed values of one sign and of as many bytes, the smaller is the one whose bytes, read from the last to the
+first, come first in lexicographic order. -/
+theorem encode_s_lex (i j : Int) (hs : i < 0 ↔ j < 0) (h : (encodeS i).length = (encodeS j).length) :
+    i < j ↔ (encodeS i).reverse < (encodeS j).reverse := sorry
+
+/-- A value cut to its low `7 * (k + 1)` bits, on its bytes: the first `k + 1` bytes of its encoding, the continuation bit
+of the last one cleared, are an encoding of it at that width. -/
+theorem encode_u_truncate (n k : Nat) (h : k < (encodeU n).length) :
+    Bu (7 * (k + 1)) ((encodeU n).take k ++ [n / 2 ^ (7 * k) % 2 ^ 7]) (n % 2 ^ (7 * (k + 1))) := sorry
+
+/-- The signed value of a sequence of `k` bytes from its unsigned one, whatever the two widths: the same below 2^(7k - 1),
+and 2^(7k) less from there on. -/
+theorem bs_value_of_bu (N M : Nat) (bs : List Nat) (n : Nat) (i : Int) (h₁ : Bu N bs n) (h₂ : Bs M bs i) :
+    i = if n < 2 ^ (7 * bs.length - 1) then (n : Int) else (n : Int) - 2 ^ (7 * bs.length) := sorry
+
+/-- The unsigned decoder's answer rests on the first ceil(N/7) bytes of its input alone (`N ≥ 1`): cut there, the input
+gives the same value, or is refused as before. -/
+theorem decode_u_take (N : Nat) (bs : List Nat) (hN : 0 < N) :
+    (decodeU N (bs.take ((N + 6) / 7))).map Prod.fst = (decodeU N bs).map Prod.fst := sorry
+
+/-- The signed decoder's answer rests on the first ceil(N/7) bytes of its input alone too. -/
+theorem decode_s_take (N : Nat) (bs : List Nat) (hN : 0 < N) :
+    (decodeS N (bs.take ((N + 6) / 7))).map Prod.fst = (decodeS N bs).map Prod.fst := sorry
+
 end Statements

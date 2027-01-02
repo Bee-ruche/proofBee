@@ -440,4 +440,29 @@ theorem decode_u_none_append : ∃ (N : Nat) (bs _extra : List Nat) (b : Nat), b
 theorem decode_s_none_append : ∃ (N : Nat) (bs _extra : List Nat) (b : Nat), b ∈ bs ∧ b < 2 ^ 7 ∧ decodeS N bs = none :=
   ⟨8, [0x83, 0x3E], [0x01], 0x3E, .tail _ (.head _), by decide, by decide⟩
 
+/-! Successors, powers and bitwise sums, values cut to fewer bits, and the input a decoder needs: `encode_u_length_or` has
+no hypothesis. -/
+
+theorem encode_u_succ : ∃ n : Nat, n % 2 ^ 7 ≠ 2 ^ 7 - 1 := ⟨624485, by decide⟩
+
+theorem encode_s_succ : ∃ i : Int, i % 2 ^ 7 ≠ 2 ^ 7 - 1 ∧ i ≠ 2 ^ 6 - 1 ∧ i ≠ -2 ^ 6 - 1 :=
+  ⟨-123456, by decide, by decide, by decide⟩
+
+theorem encode_u_length_pow : ∃ _a k : Nat, 0 < k := ⟨300, 3, by decide⟩
+
+theorem encode_s_length_mul_ge : ∃ i j : Int, i ≠ 0 ∧ j ≠ 0 := ⟨-300, 64, by decide, by decide⟩
+
+theorem encode_s_lex : ∃ i j : Int, (i < 0 ↔ j < 0) ∧ (encodeS i).length = (encodeS j).length :=
+  ⟨-300, -200, by decide, by decide⟩
+
+theorem encode_u_truncate : ∃ n k : Nat, k < (encodeU n).length := ⟨300, 1, by decide⟩
+
+/-- 0x7F is 127 as a u7 and -1 as an s7. -/
+theorem bs_value_of_bu : ∃ (N M : Nat) (bs : List Nat) (n : Nat) (i : Int), Bu N bs n ∧ Bs M bs i :=
+  ⟨7, 7, [0x7F], _, _, .last (by decide) (by decide), .neg (n := 0x7F) (by decide) (by decide) (by decide)⟩
+
+theorem decode_u_take : ∃ (N : Nat) (_bs : List Nat), 0 < N := ⟨8, [0x83, 0x00, 0x01], by decide⟩
+
+theorem decode_s_take : ∃ (N : Nat) (_bs : List Nat), 0 < N := ⟨16, [0xFE, 0xFF, 0x7F, 0x01], by decide⟩
+
 end Witnesses
