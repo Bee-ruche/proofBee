@@ -481,4 +481,29 @@ theorem bi_every_length : ∃ N n k : Nat, 0 < N ∧ n < 2 ^ N ∧
 
 theorem encode_s_length_pow : ∃ (_i : Int) (k : Nat), 0 < k := ⟨-65, 2, by decide⟩
 
+/-! Carries, quotients, values between two others, and flipped bytes. -/
+
+theorem encode_u_succ_carry : ∃ n : Nat, n % 2 ^ 7 = 2 ^ 7 - 1 := ⟨383, by decide⟩
+
+theorem encode_s_succ_carry : ∃ i : Int, i % 2 ^ 7 = 2 ^ 7 - 1 ∧ i ≠ -1 := ⟨-129, by decide, by decide⟩
+
+theorem encode_u_length_quotient : ∃ (_a b : Nat), 0 < b := ⟨16129, 127, by decide⟩
+
+theorem encode_s_length_quotient : ∃ (_i j : Int), j ≠ 0 := ⟨4096, -64, by decide⟩
+
+theorem encode_s_length_between : ∃ i j v : Int, i ≤ v ∧ v ≤ j := ⟨-300, 20, -65, by decide, by decide⟩
+
+/-- 0x83 0x00, the note's second encoding of 3 as a u8. -/
+theorem bu_complement : ∃ (N : Nat) (bs : List Nat) (n : Nat), Bu N bs n :=
+  ⟨8, [0x83, 0x00], _, .more (by decide) (by decide) (by decide) (.last (by decide) (by decide))⟩
+
+theorem decode_s_of_u : ∃ (N : Nat) (bs rest : List Nat) (n : Nat), decodeU N bs = some (n, rest) ∧
+    n < 2 ^ (7 * (bs.length - rest.length) - 1) := ⟨8, [0x83, 0x00, 0x05], [0x05], 3, by decide, by decide⟩
+
+/-- 0x83 0x00 and 0x84 0x00: 3 and 4, each in one byte more than it needs, at two widths. -/
+theorem bu_lex : ∃ (N M : Nat) (bs cs : List Nat) (a b : Nat), Bu N bs a ∧ Bu M cs b ∧ bs.length = cs.length :=
+  ⟨8, 16, [0x83, 0x00], [0x84, 0x00], _, _,
+    .more (by decide) (by decide) (by decide) (.last (by decide) (by decide)),
+    .more (by decide) (by decide) (by decide) (.last (by decide) (by decide)), by decide⟩
+
 end Witnesses
