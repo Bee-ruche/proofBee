@@ -465,4 +465,8 @@ theorem decode_u_take : ∃ (N : Nat) (_bs : List Nat), 0 < N := ⟨8, [0x83, 0x
 
 theorem decode_s_take : ∃ (N : Nat) (_bs : List Nat), 0 < N := ⟨16, [0xFE, 0xFF, 0x7F, 0x01], by decide⟩
 
+/-! Signed values cut to fewer bits, and lengths: the three statements on lengths have no hypothesis. -/
+
+theorem encode_s_truncate : ∃ (i : Int) (k : Nat), k < (encodeS i).length := ⟨-300, 1, by decide⟩
+
 end Witnesses
