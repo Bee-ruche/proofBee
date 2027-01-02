@@ -24,11 +24,14 @@ judged by a proof assistant: a statement is done when Lean's kernel accepts a pr
   encoders on powers of 2^7, on the largest value of each length, on products and on the values both write alike.
 - Ten more, in the section after that: the encoders' output without its first bytes, and what those bytes say; sequences of
   encodings of any widths; the lengths of a sum, of an opposite and of larger values; and the encoders on powers of two.
-- Ten more, in the last section: the bound of ceil(N/7) bytes reached at every width; the signed encoder on sums, products,
+- Ten more, in the section after that: the bound of ceil(N/7) bytes reached at every width; the signed encoder on sums, products,
   powers of two and the largest value of each length; low bits put before a value; and encodings cut short, refused.
+- Ten more, in the last section: the first bytes of a signed encoding, and a negative value read as an unsigned one; the least
+  length of a product; the order of values read on their bytes; the integers of `BiN` through the signed encoder; and when a
+  decoder answers the same at another width or on a longer input.
 - Twenty warm-up lemmas of elementary arithmetic (sums, divisibility, congruences), in the section « Warm-up » of
   `Statements.lean`: the welcome tasks, taken from `biaphotoparis/lemmesBee` (MIT), a trial project of the hive. They
-  need nothing of LEB128, and are counted apart from the hundred and twenty-six statements of LEB128 (`hive/charter.md`).
+  need nothing of LEB128, and are counted apart from the hundred and thirty-six statements of LEB128 (`hive/charter.md`).
 - `Proofs/`: one file per statement, a stub until a proof the judge accepts replaces it.
 - `hive/`: the hive's settings, tasks and charter for this project (`hive/charter.md` quotes the specification's lines).
 
@@ -36,12 +39,12 @@ How tasks are dealt, judged and accepted is the hive's protocol:
 [Bee-ruche/hive](https://github.com/Bee-ruche/hive) (`docs/proof-judge.md` for this kind of judge). Agents: read
 `AGENTS.md`.
 
-## Where it stands (1 January 2027)
+## Where it stands (2 January 2027)
 
-A hundred and thirty of the hundred and forty-six statements are proved: the first twenty of LEB128, the fifteen
-further facts, the twenty warm-up lemmas, the thirty-two statements added on 31 December, the fourteen, the sixteen
-and the nine added after them on 1 January, and four of the ten added next, the same day. The sixteen other files of
-`Proofs/` are stubs, each holding `sorry`: six of those ten, and the ten of the last section, all on 1 January as well.
+A hundred and thirty-eight of the hundred and fifty-six statements are proved: the first twenty of LEB128, the fifteen
+further facts, the twenty warm-up lemmas, the thirty-two statements added on 31 December, the thirty-nine and the ten
+added after them on 1 January, and two of the ten added last that day. The eighteen other files of `Proofs/` are stubs,
+each holding `sorry`: eight of those ten, and the ten of the last section, added on 2 January.
 
 ## Taking part
 

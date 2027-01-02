@@ -747,4 +747,54 @@ theorem decode_u_truncated (N M : Nat) (bs : List Nat) (n k : Nat) (h : Bu N bs 
 theorem decode_s_truncated (N M : Nat) (bs : List Nat) (i : Int) (k : Nat) (h : Bs N bs i) (hk : k < bs.length) :
     decodeS M (bs.take k) = none := sorry
 
+/-! ## The signed encoder's first bytes, lengths and order, `BiN` written out, and the decoders at other widths
+
+What the first bytes of a signed encoding say; a negative value's encoding read as an unsigned one; the least length of a
+product; the order of values read on their bytes; the integers of `BiN` through the signed encoder; and when a decoder
+gives the same answer at a smaller width, or on a longer input.
+-/
+
+/-- The first `k` bytes of two signed encodings that go on after them are the same exactly when the values are equal modulo
+2^(7k). -/
+theorem encode_s_take (i j : Int) (k : Nat) (hi : k < (encodeS i).length) (hj : k < (encodeS j).length) :
+    (encodeS i).take k = (encodeS j).take k ↔ i % 2 ^ (7 * k) = j % 2 ^ (7 * k) := sorry
+
+/-- The signed encoding of a negative value is the unsigned encoding of the value plus 2^(7k), `k` its number of bytes. -/
+theorem encode_s_neg_unsigned (i : Int) (h : i < 0) :
+    encodeS i = encodeU (i + 2 ^ (7 * (encodeS i).length)).toNat := sorry
+
+/-- A product of two values other than 0 takes at most one byte less than its two factors together. -/
+theorem encode_u_length_mul_ge (a b : Nat) (ha : 0 < a) (hb : 0 < b) :
+    (encodeU a).length + (encodeU b).length ≤ (encodeU (a * b)).length + 1 := sorry
+
+/-- Of two values of as many bytes, the smaller is the one whose bytes, read from the last to the first, come first in
+lexicographic order. -/
+theorem encode_u_lex (a b : Nat) (h : (encodeU a).length = (encodeU b).length) :
+    a < b ↔ (encodeU a).reverse < (encodeU b).reverse := sorry
+
+/-- Every `iN(N)` is encoded by the signed encoder: below 2^(N-1) as itself, from there on as itself minus 2^N. -/
+theorem bi_encode_valid (N n : Nat) (hN : 0 < N) (hn : n < 2 ^ N) :
+    Bi N (encodeS (if n < 2 ^ (N - 1) then (n : Int) else (n : Int) - 2 ^ N)) n := sorry
+
+/-- No encoding of an `iN(N)` is shorter than that one. -/
+theorem bi_encode_shortest (N : Nat) (bs : List Nat) (n : Nat) (hN : 0 < N) (h : Bi N bs n) :
+    (encodeS (if n < 2 ^ (N - 1) then (n : Int) else (n : Int) - 2 ^ N)).length ≤ bs.length := sorry
+
+/-- What the unsigned decoder reads at one width it reads at any other that holds the value and the number of bytes read. -/
+theorem decode_u_narrow (N M : Nat) (bs rest : List Nat) (n : Nat) (h : decodeU M bs = some (n, rest))
+    (hn : n < 2 ^ N) (hl : bs.length ≤ rest.length + (N + 6) / 7) : decodeU N bs = some (n, rest) := sorry
+
+/-- What the signed decoder reads at one width it reads at any other that holds the value and the number of bytes read. -/
+theorem decode_s_narrow (N M : Nat) (bs rest : List Nat) (i : Int) (h : decodeS M bs = some (i, rest))
+    (h₁ : -2 ^ (N - 1) ≤ i) (h₂ : i < 2 ^ (N - 1)) (hl : bs.length ≤ rest.length + (N + 6) / 7) :
+    decodeS N bs = some (i, rest) := sorry
+
+/-- An input the unsigned decoder refuses though it holds a last byte (one below 2^7) is refused whatever follows it. -/
+theorem decode_u_none_append (N : Nat) (bs extra : List Nat) (b : Nat) (hb : b ∈ bs) (hl : b < 2 ^ 7)
+    (h : decodeU N bs = none) : decodeU N (bs ++ extra) = none := sorry
+
+/-- An input the signed decoder refuses though it holds a last byte (one below 2^7) is refused whatever follows it. -/
+theorem decode_s_none_append (N : Nat) (bs extra : List Nat) (b : Nat) (hb : b ∈ bs) (hl : b < 2 ^ 7)
+    (h : decodeS N bs = none) : decodeS N (bs ++ extra) = none := sorry
+
 end Statements
