@@ -422,3 +422,27 @@ encoders and decoders. How they were read before being published here:
 | `bu_complement` | `n` is below 2^(7k), so the subtraction truncates nowhere; the width is the one the bytes fill, for the unused bits of a narrower one would be set by the flip |
 | `decode_s_of_u` | the width grows by one, for the sign: 0x3F, 63 as a u6, is refused as an s6 and read as an s7; `bs.length - rest.length` is the number of bytes read |
 | `bu_lex` | `encode_u_lex` said of any encodings, padded ones too; false without the equal lengths: 0x83 0x00 is 3, more than 0x02, and its last byte is the smaller; `<` on lists is the lexicographic order |
+
+## What a refusal means, where the next field begins, and sign extension (2 January 2027)
+
+Eight statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are facts of the grammars `BuN`, `BsN` and `BiN`, of
+`$inv_signed_`, and of the project's encoder and decoders. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- all eight evaluated, true on each case: `encode_u_order` on small values and around the changes of length, the others on
+  every sequence of up to three bytes among thirteen that matter, at the widths 0 to 23 (`bs_lex` at the width 21), the
+  relations read through the project's decoders;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and four of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 7f368c1), the second
+  kernel included. The proofs are kept out of the repository;
+- `Witnesses.lean` holds values that meet the hypotheses of each one that has some.
+
+| Statements | Points read |
+| --- | --- |
+| `decode_u_refusal`, `decode_s_refusal` | the encoding found at the front is read at the width its own bytes fill, `7 * code.length`, so its value is known though the decoder refuses it; without the hypothesis on the bytes, a number of 2^8 or more would be a third reason; false at `N = 0`, where (N + 6) / 7 is 0 and 0x00 is read all the same |
+| `decode_u_rest`, `decode_s_rest` | nothing is said of an input the decoder refuses; `tail` drops the last byte of the value, the first one below 2^7 |
+| `decode_bi_correct` | `decode_s_correct` carried to `BiN`: the value is `$inv_signed_` of the signed one, at the same width |
+| `bi_sign_extend` | 2^N is at most 2^M, so the subtraction truncates nowhere; false at `N = 0`, where the one value, 0, is also read from 0x7F |
+| `encode_u_order` | `encode_u_lex` without its hypothesis; `<` on lists is the lexicographic order |
+| `bs_lex` | `bu_lex` of the signed encodings, padded ones too; false for values of two signs: 0x7F is -1 and comes after 0x00 |
