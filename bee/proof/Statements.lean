@@ -1098,4 +1098,65 @@ bytes alone. -/
 theorem bi_xor (N : Nat) (bs cs : List Nat) (a b : Nat) (h₁ : Bi N bs a) (h₂ : Bi N cs b)
     (hl : bs.length = cs.length) : Bi N (List.zipWith (fun x y => x % 2 ^ 7 ^^^ y) bs cs) (a ^^^ b) := sorry
 
+/-! ## Values cut to fewer bits on any encoding, `BiN` in order and counted, sums without a carry, and values too large
+
+Any encoding cut after one of its bytes; the order of `iN(N)` values on their bytes and how many encodings each has; the
+bytes the signed encoder writes for all the values of a length and below; the number of values in a sequence of encodings;
+a sum done byte by byte where nothing is carried; and what the decoders do of every value the encoders write. -/
+
+/-- Any unsigned encoding cut to its first `k + 1` bytes, the continuation bit of the last one cleared, is an encoding of
+the value modulo 2^(7(k+1)), at the width those bytes fill (`encode_u_truncate` says it of the encoder's alone). -/
+theorem bu_truncate (N : Nat) (bs : List Nat) (n k : Nat) (h : Bu N bs n) (hk : k < bs.length) :
+    Bu (7 * (k + 1)) (bs.take k ++ [bs.getD k 0 % 2 ^ 7]) (n % 2 ^ (7 * (k + 1))) := sorry
+
+/-- Any signed encoding cut in the same way is one of the value of `7 * (k + 1)` bits equal to it modulo 2^(7(k+1))
+(`Int.bmod`: the remainder from -2^(7k+6) to 2^(7k+6) - 1). -/
+theorem bs_truncate (N : Nat) (bs : List Nat) (i : Int) (k : Nat) (h : Bs N bs i) (hk : k < bs.length) :
+    Bs (7 * (k + 1)) (bs.take k ++ [bs.getD k 0 % 2 ^ 7]) (Int.bmod i (2 ^ (7 * (k + 1)))) := sorry
+
+/-- Any encoding of an `iN(N)` cut in the same way, to no more bits than `N`, is one of the value modulo 2^(7(k+1)): an
+integer wrapped to fewer bits, on its bytes. -/
+theorem bi_truncate (N : Nat) (bs : List Nat) (n k : Nat) (h : Bi N bs n) (hk : k < bs.length)
+    (hN : 7 * (k + 1) ≤ N) :
+    Bi (7 * (k + 1)) (bs.take k ++ [bs.getD k 0 % 2 ^ 7]) (n % 2 ^ (7 * (k + 1))) := sorry
+
+/-- Of any two encodings of `iN(N)` values of as many bytes, the smaller value is the one whose bytes, read from the last
+to the first, come first in lexicographic order, whatever the two signs (`N ≥ 1`): the values are compared unsigned. -/
+theorem bi_lex (N : Nat) (bs cs : List Nat) (a b : Nat) (hN : 0 < N) (h₁ : Bi N bs a) (h₂ : Bi N cs b)
+    (hl : bs.length = cs.length) : a < b ↔ bs.reverse < cs.reverse := sorry
+
+/-- How many encodings an `iN(N)` value has: one for each number of bytes from the signed encoder's to ceil(N/7)
+(`N ≥ 1`). -/
+theorem bi_count (N n : Nat) (hN : 0 < N) (hn : n < 2 ^ N) :
+    ∃ codes : List (List Nat), codes.Nodup ∧ (∀ bs, bs ∈ codes ↔ Bi N bs n) ∧
+      codes.length = (N + 6) / 7 + 1 -
+        (encodeS (if n < 2 ^ (N - 1) then (n : Int) else (n : Int) - 2 ^ N)).length := sorry
+
+/-- How many bytes the signed encoder writes for all the values of at most `k + 1` bytes together, from -2^(7k+6) to
+2^(7k+6) - 1: as many as the unsigned one for its own. -/
+theorem encode_s_length_sum (k : Nat) :
+    ((List.range (2 ^ (7 * (k + 1)))).map (fun n : Nat => (encodeS ((n : Int) - 2 ^ (7 * k + 6))).length)).sum +
+      ((List.range k).map (fun j => 2 ^ (7 * (j + 1)))).sum = (k + 1) * 2 ^ (7 * (k + 1)) := sorry
+
+/-- How many values a sequence of encodings holds, unsigned and signed ones together and of any widths: as many as it has
+bytes below 2^7. -/
+theorem stream_count (codes : List (List Nat))
+    (h : ∀ bs ∈ codes, (∃ N n, Bu N bs n) ∨ ∃ N i, Bs N bs i) :
+    (codes.flatten.filter (fun b => decide (b < 2 ^ 7))).length = codes.length := sorry
+
+/-- A sum is done byte by byte on any two unsigned encodings of one length where no byte carries into the next, the
+continuation bit being taken from one of the two bytes alone. -/
+theorem bu_add (N : Nat) (bs cs : List Nat) (a b : Nat) (h₁ : Bu N bs a) (h₂ : Bu N cs b)
+    (hl : bs.length = cs.length) (hc : ∀ p ∈ List.zip bs cs, p.1 % 2 ^ 7 + p.2 % 2 ^ 7 < 2 ^ 7) (hs : a + b < 2 ^ N) :
+    Bu N (List.zipWith (fun x y => x % 2 ^ 7 + y) bs cs) (a + b) := sorry
+
+/-- The unsigned decoder on what the encoder writes for any value: it reads the value where a `uN(N)` holds it, and
+refuses it otherwise. -/
+theorem decode_u_encode (N n : Nat) (rest : List Nat) :
+    decodeU N (encodeU n ++ rest) = if n < 2 ^ N then some (n, rest) else none := sorry
+
+/-- The signed decoder on what the signed encoder writes for any value: the same, for the range of `sN(N)`. -/
+theorem decode_s_encode (N : Nat) (i : Int) (rest : List Nat) :
+    decodeS N (encodeS i ++ rest) = if -2 ^ (N - 1) ≤ i ∧ i < 2 ^ (N - 1) then some (i, rest) else none := sorry
+
 end Statements
