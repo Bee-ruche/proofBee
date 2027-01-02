@@ -870,4 +870,30 @@ theorem encode_u_length_div (n k : Nat) :
 theorem encode_s_length_nat (n : Nat) :
     (encodeU n).length ≤ (encodeS (n : Int)).length ∧ (encodeS (n : Int)).length ≤ (encodeU n).length + 1 := sorry
 
+/-! ## The integers of `BiN` once more, and the lengths of signed quotients and powers
+`BiN` and `BuN` on sequences that fill their width; the bitwise « not » on the bytes; every length `BiN` leaves to a value;
+the bytes left when low bits of a signed value are dropped; and the length of a signed power. -/
+
+/-- At a width its bytes fill, seven bits each, a sequence gives one value as a `uN` and as an `iN`: the sign taken away by
+`$inv_signed_` is the highest bit `BuN` reads. -/
+theorem bu_iff_bi_full (bs : List Nat) (n : Nat) : Bu (7 * bs.length) bs n ↔ Bi (7 * bs.length) bs n := sorry
+
+/-- The bitwise « not »: the low seven bits of every byte flipped, an encoding of `n` as an `iN(N)` is one of
+`2^N - 1 - n`. -/
+theorem bi_complement (N : Nat) (bs : List Nat) (n : Nat) (h : Bi N bs n) :
+    Bi N (bs.map (fun b => b / 2 ^ 7 * 2 ^ 7 + (2 ^ 7 - 1 - b % 2 ^ 7))) (2 ^ N - 1 - n) := sorry
+
+/-- An `iN(N)` value has an encoding of every length from the signed encoder's to ceil(N/7) bytes (`N ≥ 1`). -/
+theorem bi_every_length (N n k : Nat) (hN : 0 < N) (hn : n < 2 ^ N)
+    (h₁ : (encodeS (if n < 2 ^ (N - 1) then (n : Int) else (n : Int) - 2 ^ N)).length ≤ k) (h₂ : k ≤ (N + 6) / 7) :
+    ∃ bs, bs.length = k ∧ Bi N bs n := sorry
+
+/-- A signed value without its low `7 * k` bits (the floor's division) takes `k` bytes less, and one byte at least. -/
+theorem encode_s_length_div (i : Int) (k : Nat) :
+    (encodeS (i / 2 ^ (7 * k))).length = max 1 ((encodeS i).length - k) := sorry
+
+/-- A signed power takes at most its exponent times the bytes of its base (an exponent of 1 or more). -/
+theorem encode_s_length_pow (i : Int) (k : Nat) (hk : 0 < k) :
+    (encodeS (i ^ k)).length ≤ k * (encodeS i).length := sorry
+
 end Statements
