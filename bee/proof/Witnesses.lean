@@ -469,4 +469,16 @@ theorem decode_s_take : ∃ (N : Nat) (_bs : List Nat), 0 < N := ⟨16, [0xFE, 0
 
 theorem encode_s_truncate : ∃ (i : Int) (k : Nat), k < (encodeS i).length := ⟨-300, 1, by decide⟩
 
+/-! The integers of `BiN` once more, and lengths: the statements `bu_iff_bi_full` and `encode_s_length_div` have no
+hypothesis. -/
+
+theorem bi_complement : ∃ (N : Nat) (bs : List Nat) (n : Nat), Bi N bs n :=
+  ⟨64, _, 2 ^ 64 - 123456, -123456, s64_minus_123456, by decide⟩
+
+theorem bi_every_length : ∃ N n k : Nat, 0 < N ∧ n < 2 ^ N ∧
+    (encodeS (if n < 2 ^ (N - 1) then (n : Int) else (n : Int) - 2 ^ N)).length ≤ k ∧ k ≤ (N + 6) / 7 :=
+  ⟨16, 65534, 2, by decide, by decide, by decide, by decide⟩
+
+theorem encode_s_length_pow : ∃ (_i : Int) (k : Nat), 0 < k := ⟨-65, 2, by decide⟩
+
 end Witnesses

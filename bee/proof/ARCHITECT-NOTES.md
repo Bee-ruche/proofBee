@@ -374,3 +374,25 @@ first, of the grammar `BsN` too. How they were read before being published here:
 | `encode_s_length_sub` | not `encode_s_length_add` on `-j`: the opposite may take one byte more, and the bound would be one too large |
 | `encode_u_length_div` | the subtraction is the naturals', cut at 0; the maximum says that 0 takes one byte |
 | `encode_s_length_nat` | both bounds are reached: 63 takes one byte in both, 64 takes one unsigned and two signed |
+
+## The integers of `BiN` once more, and the lengths of signed quotients and powers (2 January 2027)
+
+Five statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are facts of the grammars `BuN`, `BsN` and `BiN` and
+of `$inv_signed_`, and, for the last two, of the project's signed encoder. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- all five evaluated on small values, on every sequence of up to three bytes among thirteen that matter, and around the
+  changes of length, true on each (the relations read through the project's decoders);
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and four of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 7f368c1), the second
+  kernel included. The proofs are kept out of the repository;
+- `Witnesses.lean` holds values that meet the hypotheses of each one that has some.
+
+| Statements | Points read |
+| --- | --- |
+| `bu_iff_bi_full` | the width is seven times the number of bytes: at a larger one a last byte from 0x40 on gives two different values (0x7F is 127 as a u14, and 2^14 - 1 as an i14); for the empty sequence both sides are false |
+| `bi_complement` | `n` is below 2^N, so `2 ^ N - 1 - n` truncates nowhere; it holds at `N = 0` too, where the one value is 0 |
+| `bi_every_length` | the integer under `encodeS` is the one of `bi_encode_valid`; false at `N = 0`: no length is left there |
+| `encode_s_length_div` | the division is the floor's, so that a negative value ends at -1, of one byte; the subtraction is the naturals', cut at 0 |
+| `encode_s_length_pow` | false at `k = 0`: 1 takes one byte |
