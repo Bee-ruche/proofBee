@@ -848,4 +848,26 @@ theorem decode_u_take (N : Nat) (bs : List Nat) (hN : 0 < N) :
 theorem decode_s_take (N : Nat) (bs : List Nat) (hN : 0 < N) :
     (decodeS N (bs.take ((N + 6) / 7))).map Prod.fst = (decodeS N bs).map Prod.fst := sorry
 
+/-! ## Signed values cut to fewer bits, and the lengths of differences, quotients and natural numbers
+A signed value cut to its low bits, on its bytes; the length of a difference; the bytes left when low bits are dropped;
+and what the sign bit costs a natural number. -/
+
+/-- A signed value cut to its low `7 * (k + 1)` bits, on its bytes: the first `k + 1` bytes of its encoding, the
+continuation bit of the last one cleared, are a signed encoding, at that width, of the value of that many bits equal to
+it modulo 2^(7(k+1)) (`Int.bmod`: the remainder from -2^(7k+6) to 2^(7k+6) - 1). -/
+theorem encode_s_truncate (i : Int) (k : Nat) (h : k < (encodeS i).length) :
+    Bs (7 * (k + 1)) ((encodeS i).take k ++ [(i / 2 ^ (7 * k) % 2 ^ 7).toNat]) (Int.bmod i (2 ^ (7 * (k + 1)))) := sorry
+
+/-- A difference of two signed values takes at most one byte more than the longer of its two terms. -/
+theorem encode_s_length_sub (i j : Int) :
+    (encodeS (i - j)).length ≤ max (encodeS i).length (encodeS j).length + 1 := sorry
+
+/-- A value without its low `7 * k` bits takes `k` bytes less, and one byte at least. -/
+theorem encode_u_length_div (n k : Nat) :
+    (encodeU (n / 2 ^ (7 * k))).length = max 1 ((encodeU n).length - k) := sorry
+
+/-- A natural number takes, signed, the bytes it takes unsigned, or one more. -/
+theorem encode_s_length_nat (n : Nat) :
+    (encodeU n).length ≤ (encodeS (n : Int)).length ∧ (encodeS (n : Int)).length ≤ (encodeU n).length + 1 := sorry
+
 end Statements
