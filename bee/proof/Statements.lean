@@ -985,4 +985,69 @@ smaller value is the one whose bytes, read from the last to the first, come firs
 theorem bs_lex (N M : Nat) (bs cs : List Nat) (i j : Int) (h₁ : Bs N bs i) (h₂ : Bs M cs j)
     (hl : bs.length = cs.length) (hs : i < 0 ↔ j < 0) : i < j ↔ bs.reverse < cs.reverse := sorry
 
+
+/-! ## The bytes of every encoding in closed form, how many a value has, and its bits one by one
+
+Every encoding of a value told from the value, the width and the number of bytes alone; how many encodings the grammars
+leave to a value; the bits of a value found in the bytes of any of its encodings; the order of signed values on the
+encoder's bytes; and the lengths of two more bitwise operations. -/
+
+/-- The unsigned grammar in closed form: the encodings of `n` as a `uN(N)` are its groups of seven bits, least significant
+first, written on any number of bytes that holds `n` and that the width allows, with the continuation bit on every byte but
+the last (`N ≥ 1`). -/
+theorem bu_iff_digits (N : Nat) (bs : List Nat) (n : Nat) (hN : 0 < N) :
+    Bu N bs n ↔ n < 2 ^ N ∧ 0 < bs.length ∧ bs.length ≤ (N + 6) / 7 ∧ n < 2 ^ (7 * bs.length) ∧
+      bs = (List.range bs.length).map
+        (fun j => n / 2 ^ (7 * j) % 2 ^ 7 + if j + 1 < bs.length then 2 ^ 7 else 0) := sorry
+
+/-- The signed grammar in closed form: the same, of the two's complement of the value, on any number of bytes that holds it
+with its sign. -/
+theorem bs_iff_digits (N : Nat) (bs : List Nat) (i : Int) (hN : 0 < N) :
+    Bs N bs i ↔ (-2 ^ (N - 1) ≤ i ∧ i < 2 ^ (N - 1)) ∧ 0 < bs.length ∧ bs.length ≤ (N + 6) / 7 ∧
+      (-2 ^ (7 * bs.length - 1) ≤ i ∧ i < 2 ^ (7 * bs.length - 1)) ∧
+      bs = (List.range bs.length).map
+        (fun j => (i / 2 ^ (7 * j) % 2 ^ 7).toNat + if j + 1 < bs.length then 2 ^ 7 else 0) := sorry
+
+/-- How many encodings a `uN(N)` value has: one for each number of bytes from the encoder's to ceil(N/7) (`N ≥ 1`). -/
+theorem bu_count (N n : Nat) (hN : 0 < N) (hn : n < 2 ^ N) :
+    ∃ codes : List (List Nat), codes.Nodup ∧ (∀ bs, bs ∈ codes ↔ Bu N bs n) ∧
+      codes.length = (N + 6) / 7 + 1 - (encodeU n).length := sorry
+
+/-- How many encodings an `sN(N)` value has: one for each number of bytes from the signed encoder's to ceil(N/7)
+(`N ≥ 1`). -/
+theorem bs_count (N : Nat) (i : Int) (hN : 0 < N) (h₁ : -2 ^ (N - 1) ≤ i) (h₂ : i < 2 ^ (N - 1)) :
+    ∃ codes : List (List Nat), codes.Nodup ∧ (∀ bs, bs ∈ codes ↔ Bs N bs i) ∧
+      codes.length = (N + 6) / 7 + 1 - (encodeS i).length := sorry
+
+/-- Bit `t` of a value is bit `t % 7` of byte `t / 7` in any of its unsigned encodings, and 0 past the last byte. -/
+theorem bu_bit (N : Nat) (bs : List Nat) (n t : Nat) (h : Bu N bs n) :
+    n.testBit t = (bs.getD (t / 7) 0).testBit (t % 7) := sorry
+
+/-- Bit `t` of a signed value, in two's complement, is bit `t % 7` of byte `t / 7` in any of its signed encodings; past the
+last byte it is the sign, as if bytes 0x7F followed a negative value and bytes 0x00 another. -/
+theorem bs_bit (N : Nat) (bs : List Nat) (i : Int) (t : Nat) (h : Bs N bs i) :
+    i / 2 ^ t % 2 = 1 ↔ (bs.getD (t / 7) (if i < 0 then 0x7F else 0x00)).testBit (t % 7) = true := sorry
+
+/-- The `N` bits of an `iN(N)` value are read on any of its encodings in the same way, the sign being its highest bit. -/
+theorem bi_bit (N : Nat) (bs : List Nat) (n t : Nat) (h : Bi N bs n) (ht : t < N) :
+    n.testBit t = (bs.getD (t / 7) (if n < 2 ^ (N - 1) then 0x00 else 0x7F)).testBit (t % 7) := sorry
+
+/-- The order of signed values of one sign told from the encoder's bytes, whatever their number: the longer encoding is that
+of the value farther from 0, and among those of one length the bytes read from the last to the first decide, in
+lexicographic order. -/
+theorem encode_s_order (i j : Int) (hs : i < 0 ↔ j < 0) :
+    i < j ↔ (if i < 0 then (encodeS j).length < (encodeS i).length else (encodeS i).length < (encodeS j).length) ∨
+      ((encodeS i).length = (encodeS j).length ∧ (encodeS i).reverse < (encodeS j).reverse) := sorry
+
+/-- A bitwise « and » takes no more bytes than the shorter of its two terms. -/
+theorem encode_u_length_and (a b : Nat) :
+    (encodeU (a &&& b)).length ≤ min (encodeU a).length (encodeU b).length := sorry
+
+/-- A bitwise « exclusive or » takes no more bytes than the longer of its two terms, and as many when their lengths
+differ. -/
+theorem encode_u_length_xor (a b : Nat) :
+    (encodeU (a ^^^ b)).length ≤ max (encodeU a).length (encodeU b).length ∧
+      ((encodeU a).length ≠ (encodeU b).length →
+        (encodeU (a ^^^ b)).length = max (encodeU a).length (encodeU b).length) := sorry
+
 end Statements

@@ -446,3 +446,26 @@ session. The specification does not state them in these words: they are facts of
 | `bi_sign_extend` | 2^N is at most 2^M, so the subtraction truncates nowhere; false at `N = 0`, where the one value, 0, is also read from 0x7F |
 | `encode_u_order` | `encode_u_lex` without its hypothesis; `<` on lists is the lexicographic order |
 | `bs_lex` | `bu_lex` of the signed encodings, padded ones too; false for values of two signs: 0x7F is -1 and comes after 0x00 |
+
+## The closed form of the grammars, the number of encodings, and the bits (2 January 2027)
+
+Ten statements added at the end of `Statements.lean`, none of the others changed, written by the architect's AI
+session. The specification does not state them in these words: they are facts of the grammars `BuN`, `BsN` and `BiN`, of
+`$inv_signed_`, and of the project's encoders. How they were read before being published here:
+- each statement against what its name says, and for truncated subtraction, coercions and junk values;
+- `bu_iff_digits` (from left to right), `bu_bit`, `bs_bit`, `bi_bit` and `encode_u_length_and` evaluated, true on each case: the first
+  four on every sequence of up to three bytes among fourteen that matter, at the widths 0 to 23 (1 to 23 for the first), the relations read through
+  the project's decoders; the last on 90000 pairs. The five others rest on their proofs alone;
+- one-step tactics (`decide`, `simp`, `omega`, `trivial`, `simp_all`, `grind`, and four of them after `intros`) on each
+  statement's type, with Lean's own library alone: none closes any of them;
+- every statement proved under the judge's own programs (Lean 4.36.0 and the hive's checker at 7f368c1), the second
+  kernel included. The proofs are kept out of the repository;
+- `Witnesses.lean` holds values that meet the hypotheses of each one that has some.
+
+| Statements | Points read |
+| --- | --- |
+| `bu_iff_digits`, `bs_iff_digits` | the list on the right is determined by the value and the number of bytes, so the two together hold `bu_same_length`, `bu_every_length` and `bu_length`; false at `N = 0`, where (N + 6) / 7 is 0 and 0x00 is an encoding all the same; `7 * bs.length - 1` truncates nowhere, the length being positive |
+| `bu_count`, `bs_count` | a list with no repetition that holds the encodings and nothing else, so its length is their number; the subtraction truncates nowhere, the encoder's length being at most (N + 6) / 7 for a value of the type; false at `N = 0` |
+| `bu_bit`, `bs_bit`, `bi_bit` | `getD` gives its second argument past the end of the list; the division is the floor's, so `i / 2 ^ t % 2` is bit `t` of the two's complement; `bi_bit` stops at the width, past which a value of `iN(N)` has no bit and the sign would still give 1 |
+| `encode_s_order` | `encode_s_lex` without its hypothesis on the lengths; for negative values the longer encoding is the smaller value's; values of two signs are left out: their bytes do not tell them by these two rules |
+| `encode_u_length_and`, `encode_u_length_xor` | beside `encode_u_length_or`; an « and » may be shorter than both terms, and an « exclusive or » of two terms of one length shorter than both: a term with itself gives 0 |

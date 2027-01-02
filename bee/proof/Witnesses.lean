@@ -534,4 +534,35 @@ theorem bs_lex : ∃ (N M : Nat) (bs cs : List Nat) (i j : Int), Bs N bs i ∧ B
     .more (by decide) (by decide) (by decide) (.neg (n := 0x7F) (by decide) (by decide) (by decide)),
     by decide, by decide⟩
 
+/-! The bytes of every encoding in closed form, how many a value has, and its bits one by one: the statements
+`encode_u_length_and` and `encode_u_length_xor` have no hypothesis. -/
+
+theorem bu_iff_digits : ∃ (N : Nat) (_ : List Nat) (_ : Nat), 0 < N :=
+  ⟨32, [0xE5, 0x8E, 0x26], 624485, by decide⟩
+
+theorem bs_iff_digits : ∃ (N : Nat) (_ : List Nat) (_ : Int), 0 < N :=
+  ⟨16, [0xFE, 0xFF, 0x7F], -2, by decide⟩
+
+theorem bu_count : ∃ (N n : Nat), 0 < N ∧ n < 2 ^ N :=
+  ⟨32, 624485, by decide, by decide⟩
+
+theorem bs_count : ∃ (N : Nat) (i : Int), 0 < N ∧ -2 ^ (N - 1) ≤ i ∧ i < 2 ^ (N - 1) :=
+  ⟨33, -123456, by decide, by decide, by decide⟩
+
+/-- Bit 9 of 624485, in the second of its three bytes. -/
+theorem bu_bit : ∃ (N : Nat) (bs : List Nat) (n _ : Nat), Bu N bs n :=
+  ⟨32, _, 624485, 9, u32_624485⟩
+
+/-- Bit 40 of -123456, past the last of its three bytes. -/
+theorem bs_bit : ∃ (N : Nat) (bs : List Nat) (i : Int) (_ : Nat), Bs N bs i :=
+  ⟨64, _, -123456, 40, s64_minus_123456⟩
+
+/-- Bit 40 of 2^64 - 123456, past the last of its three bytes. -/
+theorem bi_bit : ∃ (N : Nat) (bs : List Nat) (n t : Nat), Bi N bs n ∧ t < N :=
+  ⟨64, _, 2 ^ 64 - 123456, 40, ⟨-123456, s64_minus_123456, by decide⟩, by decide⟩
+
+/-- Two negative values, of three bytes and of two. -/
+theorem encode_s_order : ∃ (i j : Int), i < 0 ↔ j < 0 :=
+  ⟨-123456, -300, by decide⟩
+
 end Witnesses
